@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAGYM Logistics | Mohamed Mostafa Hassan</title>
-<meta name="description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Team project for Databases I at GUC.">
+<meta name="description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Databases I, GUC.">
 <link rel="canonical" href="https://mm6111.github.io/projects/magym-logistics/">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
 <meta property="og:title" content="MAGYM Logistics">
-<meta property="og:description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Team project for Databases I at GUC.">
+<meta property="og:description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Databases I, GUC.">
 <meta property="og:url" content="https://mm6111.github.io/projects/magym-logistics/">
 <meta property="og:image" content="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=460">
 <meta name="twitter:card" content="summary">
@@ -41,8 +41,8 @@
     <a class="back" href="/#projects">All projects</a>
     <h1>MAGYM Logistics</h1>
     <p class="lede">A delivery platform for local restaurants and pharmacies. One cart can hold items from several shops, and checkout splits it into a suborder for each one.</p>
-    <dl class="facts"><div><dt>When</dt><dd>Sep 2026 to present</dd></div><div><dt>Course</dt><dd>Databases I (CSEN 501), GUC</dd></div><div><dt>Team</dt><dd>Team project</dd></div><div><dt>My part</dt><dd>Admin dashboard</dd></div></dl>
-    <div class="actions"><a class="btn btn-solid" href="https://github.com/MM6111/magym-logistics">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics/commits?author=MM6111">My commits</a></div>
+    <dl class="facts"><div><dt>When</dt><dd>Sep 2026 to present</dd></div><div><dt>Course</dt><dd>Databases I (CSEN 501), GUC</dd></div><div><dt>Database</dt><dd>25 tables, 8 views</dd></div><div><dt>Tests</dt><dd>108 of 108 public</dd></div></dl>
+    <div class="actions"><a class="btn btn-solid" href="https://github.com/MM6111/magym-logistics">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms1/eerd.pdf">EERD (PDF)</a></div>
   </div>
 </section>
 <section class="section on-white">
@@ -58,7 +58,7 @@
       <p>Zones decide where the platform delivers and what delivery costs. Vouchers give customers discounts. There are four roles (admin, partner, rider and customer) and two kinds of business (restaurant and pharmacy).</p>
 
       <h2>Milestone 1: the design</h2>
-      <p>The team modelled the platform as an enhanced entity-relationship diagram, then mapped it to a relational schema of 25 relations.</p>
+      <p>We modelled the platform as an enhanced entity-relationship diagram, then mapped it to a relational schema of 25 relations.</p>
     </div>
     <figure>
       <div class="shot cut"><img src="https://raw.githubusercontent.com/MM6111/magym-logistics/main/docs/eerd-preview.webp" alt="MAGYM Logistics EERD: the user hierarchy (admin, partner, rider, customer), the business hierarchy (restaurant, pharmacy), and carts, orders, suborders, payments, deliveries, feedback, zones and vouchers." width="1500" height="1209"></div>
@@ -66,18 +66,17 @@
     </figure>
     <div class="prose">
       <h2>Milestone 2: the database</h2>
-      <p>The schema became a 25-table Microsoft SQL Server database with T-SQL stored procedures, functions and 8 reporting views, covering accounts and administration, the catalogue and checkout, delivery and refunds, and reporting. It passes all 108 public tests.</p>
+      <p>We turned the schema into a 25-table Microsoft SQL Server database with T-SQL stored procedures, functions and 8 reporting views, covering accounts and administration, the catalogue and checkout, delivery and refunds, and reporting. It passes all 108 public tests.</p>
 
-      <h2>Milestone 3: the web app, and my part</h2>
-      <p>The third milestone puts a Flask interface on the database for every role. I built the admin side:</p>
+      <h2>Milestone 3: the web app</h2>
+      <p>The third milestone puts a Flask interface on the database, with a dashboard for each role:</p>
       <ul>
-        <li>A home page with platform health: key metrics and alerts that need attention.</li>
-        <li>Zone management, and a page that compares zones side by side.</li>
-        <li>Rider management.</li>
-        <li>A daily revenue report.</li>
-        <li>A reusable date-range picker, written once as a template macro and used by the report pages.</li>
+        <li><strong>Admins</strong> see platform health and alerts, manage and compare zones, manage riders and businesses, and read daily revenue reports.</li>
+        <li><strong>Partners</strong> manage their business, products and performance.</li>
+        <li><strong>Riders</strong> see their deliveries and performance.</li>
+        <li><strong>Customers</strong> browse shops, save favourites and addresses, check out a split cart, and follow their orders.</li>
       </ul>
-      <p>Each of these is a separate commit under my name in the <a href="https://github.com/MM6111/magym-logistics/commits?author=MM6111">repository history</a>.</p>
+      <p>The interface works in English and Egyptian Arabic, with right-to-left layout for Arabic.</p>
 
       <table>
         <thead><tr><th>Milestone</th><th>Work</th><th>Status</th></tr></thead>

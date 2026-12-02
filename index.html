@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mohamed Mostafa Hassan, Computer Science and Engineering student</title>
-<meta name="description" content="Computer Science and Engineering student at the German University in Cairo. Team projects in SQL Server, Flask, Java and JavaFX, Prolog and Haskell; working toward AI and data science.">
+<meta name="description" content="Computer Science and Engineering student at the German University in Cairo. Projects in SQL Server, Flask, Java and JavaFX, Prolog and Haskell; working toward AI and data science.">
 <link rel="canonical" href="https://mm6111.github.io/">
 <meta name="theme-color" content="#000000">
 <meta name="author" content="Mohamed Mostafa Hassan">
@@ -25,7 +25,6 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Mohamed Mostafa Hassan",
-  "alternateName": "محمد مصطفى حسن",
   "url": "https://mm6111.github.io/",
   "image": "https://avatars.githubusercontent.com/u/108238541?v=4",
   "jobTitle": "Computer Science and Engineering student",
@@ -80,11 +79,10 @@
       </div>
       <div class="reveal">
         <h1 id="name">Mohamed Mostafa<br>Hassan</h1>
-        <p class="ar" lang="ar" dir="rtl">محمد مصطفى حسن</p>
         <div class="hero-text">
           <div>
-            <p class="lede">I study Computer Science and Engineering at the German University in Cairo. I build with Java, Python and SQL, and I’m working toward AI and data science.</p>
-            <p class="where">New Cairo, Egypt. Looking for a software engineering or AI internship.</p>
+            <p class="lede">Computer Science and Engineering student at the German University in Cairo, building with Java, Python and SQL and working toward AI and data science.</p>
+            <p class="where">Based in New Cairo, Egypt. Seeking a software engineering or machine learning internship working on backend systems, databases or data analysis.</p>
           </div>
           <div class="actions">
             <a class="btn btn-solid" href="#projects">See my projects</a>
@@ -97,154 +95,222 @@
 
   <section class="section on-white" id="projects" aria-labelledby="projects-title">
     <div class="wrap">
-      <h2 class="section-title" id="projects-title">Projects</h2>
-      <p class="intro">Team projects from my GUC courses, newest first. Each one has its code on GitHub.</p>
+      <div class="sec-head">
+        <h2 class="section-title" id="projects-title">Projects</h2>
+        <p class="sec-sub">Four projects, from database design to analog circuits. Pick one to see what we built.</p>
+      </div>
 
-      <article class="project">
-        <div>
-          <h3><a href="/projects/magym-logistics/">MAGYM Logistics</a></h3>
-          <p class="meta"><span>Sep 2026 to present</span><span>Databases I (CSEN 501), team project</span><span>My part: the admin dashboard</span></p>
-        </div>
-        <div class="project-body">
-          <p class="summary">A delivery platform where one cart splits into a separate order for each restaurant or pharmacy in it.</p>
-          <p>The team designed the EERD and a 25-table SQL Server database with stored procedures, functions and 8 reporting views. It passes all 108 public tests. In the Flask web app I built the admin dashboard: platform health and alerts, zone management and comparison, rider management, daily revenue reports, and a date-range picker the other pages reuse.</p>
+      <div class="tabs" role="tablist" aria-label="Projects">
+        <button class="tab" role="tab" id="tab-magym" aria-controls="panel-magym" aria-selected="true"><span class="tab-name">MAGYM Logistics</span><span class="tab-when">2026, ongoing</span></button>
+        <button class="tab" role="tab" id="tab-doordash" aria-controls="panel-doordash" aria-selected="false" tabindex="-1"><span class="tab-name">DooRDasH</span><span class="tab-when">Spring 2026</span></button>
+        <button class="tab" role="tab" id="tab-restaurant" aria-controls="panel-restaurant" aria-selected="false" tabindex="-1"><span class="tab-name">Restaurant Planning System</span><span class="tab-when">Spring 2026</span></button>
+        <button class="tab" role="tab" id="tab-filter" aria-controls="panel-filter" aria-selected="false" tabindex="-1"><span class="tab-name">Active band-pass filter</span><span class="tab-when">May 2026</span></button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-magym" aria-labelledby="tab-magym" tabindex="0">
+        <div class="panel-text">
+          <h3>MAGYM Logistics</h3>
+          <p class="meta">Databases I (CSEN 501), German University in Cairo<br>September 2026 to present</p>
+          <p class="summary">A multi-vendor delivery platform for local restaurants and pharmacies, built from the data model up. One cart can hold items from several shops, and checkout splits it into a suborder for each.</p>
+          <p>We designed the enhanced entity-relationship model and turned it into a SQL Server database with T-SQL stored procedures, functions and reporting views, then put a Flask web app on top with separate dashboards for admins, partners, riders and customers.</p>
+          <dl class="facts-row">
+            <div><dt>Tables</dt><dd>25</dd></div>
+            <div><dt>Public tests passed</dt><dd>108 / 108</dd></div>
+            <div><dt>Reporting views</dt><dd>8</dd></div>
+          </dl>
           <p class="stack">SQL Server, T-SQL, Python, Flask</p>
-          <ul class="links">
-            <li><a href="/projects/magym-logistics/">Read the case study</a></li>
-            <li><a href="https://github.com/MM6111/magym-logistics">Code on GitHub</a></li>
-          </ul>
+          <div class="actions">
+            <a class="btn btn-solid" href="/projects/magym-logistics/">Read the case study</a>
+            <a class="btn btn-line" href="https://github.com/MM6111/magym-logistics">Code on GitHub</a>
+          </div>
           <p class="live" data-repo="magym-logistics" hidden></p>
         </div>
-        <figure>
-          <div class="shot cut"><img src="https://raw.githubusercontent.com/MM6111/magym-logistics/main/docs/eerd-preview.webp" alt="Enhanced entity-relationship diagram of MAGYM Logistics: users split into admins, partners, riders and customers; businesses split into restaurants and pharmacies; carts, orders, suborders, payments, deliveries, zones and vouchers." loading="lazy" width="1500" height="1209"></div>
-          <figcaption>The EERD the team designed in the first milestone.</figcaption>
+        <figure class="visual cut">
+          <svg viewBox="0 0 560 420" role="img" aria-labelledby="magym-fig">
+            <title id="magym-fig">One cart with items from two restaurants and a pharmacy splits at checkout into three suborders, each delivered by a rider.</title>
+            <g class="ln">
+              <rect x="40" y="150" width="150" height="120"/>
+              <path d="M190 210H250M250 80V340M250 80H300M250 210H300M250 340H300"/>
+              <rect x="300" y="45" width="150" height="70"/><rect x="300" y="175" width="150" height="70"/><rect x="300" y="305" width="150" height="70"/>
+              <path d="M450 80H500M450 210H500M450 340H500"/>
+            </g>
+            <g class="fill">
+              <rect x="60" y="196" width="22" height="22"/><rect x="92" y="196" width="22" height="22"/><path d="M124 196H146V218H124Z" class="hollow"/>
+              <circle cx="512" cy="80" r="9"/><circle cx="512" cy="210" r="9"/><circle cx="512" cy="340" r="9"/>
+            </g>
+            <g class="tx">
+              <text x="60" y="180">Cart</text>
+              <text x="60" y="250" class="sm">3 items, 3 shops</text>
+              <text x="194" y="200" class="sm">checkout</text>
+              <text x="318" y="78">Restaurant A</text><text x="318" y="100" class="sm">suborder 1</text>
+              <text x="318" y="208">Restaurant B</text><text x="318" y="230" class="sm">suborder 2</text>
+              <text x="318" y="338">Pharmacy</text><text x="318" y="360" class="sm">suborder 3</text>
+              <text x="470" y="398" class="sm">riders</text>
+            </g>
+          </svg>
         </figure>
-      </article>
+      </div>
 
-      <article class="project">
-        <div>
-          <h3><a href="/projects/doordash/">DooRDasH</a></h3>
-          <p class="meta"><span>Spring 2026</span><span>CSEN 401, team of four</span></p>
-        </div>
-        <div class="project-body">
-          <p class="summary">A two-player board game adapted from Snakes and Ladders, with a full JavaFX interface.</p>
-          <p>Monsters, cards and board cells are class hierarchies, so the board calls one method and each cell decides its own effect. The engine has no JavaFX dependency, which keeps it testable: 165 JUnit tests cover movement, energy, card effects and invalid moves.</p>
+      <div class="panel" role="tabpanel" id="panel-doordash" aria-labelledby="tab-doordash" tabindex="0">
+        <div class="panel-text">
+          <h3>DooRDasH</h3>
+          <p class="meta">CSEN 401, German University in Cairo<br>Spring 2026</p>
+          <p class="summary">A two-player board game in Java, adapted from Snakes and Ladders, with a complete JavaFX interface.</p>
+          <p>We modelled monsters, cards and board cells as class hierarchies, so the board calls one method and each cell decides its own effect. The engine has no JavaFX dependency, which kept every rule testable, and the interface adds animated moves, power-ups and a live action log.</p>
+          <dl class="facts-row">
+            <div><dt>JUnit tests</dt><dd>165</dd></div>
+            <div><dt>Class hierarchies</dt><dd>3</dd></div>
+            <div><dt>Builds on</dt><dd>Win, Mac, Linux</dd></div>
+          </dl>
           <p class="stack">Java, JavaFX, JUnit, Maven</p>
-          <ul class="links">
-            <li><a href="/projects/doordash/">Read the case study</a></li>
-            <li><a href="https://github.com/MM6111/doordash-board-game">Code on GitHub</a></li>
-          </ul>
+          <div class="actions">
+            <a class="btn btn-solid" href="/projects/doordash/">Read the case study</a>
+            <a class="btn btn-line" href="https://github.com/MM6111/doordash-board-game">Code on GitHub</a>
+          </div>
           <p class="live" data-repo="doordash-board-game" hidden></p>
         </div>
-        <figure>
-          <div class="shot cut"><img src="https://raw.githubusercontent.com/MM6111/doordash-board-game/main/docs/gameplay.png" alt="DooRDasH game screen: a 10 by 10 board with doors and hazards, player panels with energy bars, dice and power-up controls, and an action log." loading="lazy" width="1003" height="709"></div>
-          <figcaption>A game in progress.</figcaption>
+        <figure class="visual cut photo">
+          <img src="https://raw.githubusercontent.com/MM6111/doordash-board-game/main/docs/gameplay.png" alt="DooRDasH game screen: a 10 by 10 board with doors and hazards, player panels with energy bars, dice and power-up controls, and an action log." loading="lazy" width="1003" height="709">
         </figure>
-      </article>
+      </div>
 
-      <article class="project">
-        <div>
-          <h3><a href="/projects/restaurant-planner/">Restaurant Planning System</a></h3>
-          <p class="meta"><span>Spring 2026</span><span>Concepts of Programming Languages (CSEN 403), team project</span></p>
-        </div>
-        <div class="project-body">
-          <p class="summary">A reservation scheduler in Prolog and a supply planner in Haskell.</p>
-          <p>The Prolog scheduler books tables so no group outgrows its table, no table is double-booked, and occupied tables never outnumber the staff on shift. The Haskell planner flattens nested recipes, works back from supplier lead times to order dates, and totals expenses with recursive data types.</p>
+      <div class="panel" role="tabpanel" id="panel-restaurant" aria-labelledby="tab-restaurant" tabindex="0">
+        <div class="panel-text">
+          <h3>Restaurant Planning System</h3>
+          <p class="meta">Concepts of Programming Languages (CSEN 403), German University in Cairo<br>Spring 2026</p>
+          <p class="summary">One restaurant, solved in two paradigms: logic programming for reservations and functional programming for supplies.</p>
+          <p>Our Prolog scheduler seats every group so no table is too small or double-booked and occupied tables never outnumber the staff on shift. Our Haskell planner flattens nested recipes, works back from supplier lead times to order dates, and totals expenses with recursive data types.</p>
+          <dl class="facts-row">
+            <div><dt>Scheduling constraints</dt><dd>4</dd></div>
+            <div><dt>Paradigms</dt><dd>Logic, functional</dd></div>
+            <div><dt>Demo</dt><dd>Runs in browser</dd></div>
+          </dl>
           <p class="stack">Prolog, Haskell</p>
-          <ul class="links">
-            <li><a href="/projects/restaurant-planner/demo/">Try the live demo</a></li>
-            <li><a href="/projects/restaurant-planner/">Read the case study</a></li>
-            <li><a href="https://github.com/MM6111/restaurant-planning-system">Code on GitHub</a></li>
-          </ul>
+          <div class="actions">
+            <a class="btn btn-solid" href="/projects/restaurant-planner/demo/">Try the live demo</a>
+            <a class="btn btn-line" href="/projects/restaurant-planner/">Case study</a>
+            <a class="btn btn-line" href="https://github.com/MM6111/restaurant-planning-system">Code</a>
+          </div>
           <p class="live" data-repo="restaurant-planning-system" hidden></p>
         </div>
-      </article>
+        <figure class="visual cut code">
+<pre><code><span class="c">-- Haskell: recipes and expenses nest</span>
+data Ingredient = SimpleIngredient String
+                | Recipe String [Ingredient]
+data Expense    = Item String Price Date
+                | Category String [Expense]
 
-      <article class="project">
-        <div>
+calculateTotalExpenses (Item n p d) = p
+calculateTotalExpenses (Category n list) =
+  sum (map calculateTotalExpenses list)
+
+<span class="c">% Prolog: find a valid seating plan</span>
+schedule_all_reservations(Days, Schedule) :-
+    \+ is_list(Schedule),
+    findall(group(N, C, P), group(N, C, P), Gs),
+    assign_groups(Gs, Days, [], Schedule).</code></pre>
+        </figure>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel-filter" aria-labelledby="tab-filter" tabindex="0">
+        <div class="panel-text">
           <h3>Active band-pass filter</h3>
-          <p class="meta"><span>May 2026</span><span>Analog electronics lab</span></p>
+          <p class="meta">Analog electronics lab<br>May 2026</p>
+          <p class="summary">An active band-pass filter around a UA741 op-amp, taken from simulation to a working breadboard circuit.</p>
+          <p>I sourced the components, simulated the circuit, built it on a breadboard, checked the measured response against the simulation, and documented the results in a lab report.</p>
+          <dl class="facts-row">
+            <div><dt>Op-amp</dt><dd>UA741</dd></div>
+            <div><dt>Verified</dt><dd>On breadboard</dd></div>
+            <div><dt>Delivered</dt><dd>Lab report</dd></div>
+          </dl>
+          <p class="stack">Circuit simulation, breadboarding, measurement</p>
         </div>
-        <div class="project-body">
-          <p class="summary">An active band-pass filter around a UA741 op-amp, simulated first and then verified on a breadboard.</p>
-          <p>I sourced the components, built the circuit, compared the measurements with the simulation, and wrote the lab report.</p>
-          <p class="stack">UA741 op-amp, circuit simulation, breadboarding</p>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="section" id="training" aria-labelledby="training-title">
-    <div class="wrap">
-      <h2 class="section-title" id="training-title">Training and scholarships</h2>
-      <ol class="rows" reversed>
-        <li>
-          <p class="when">Sep 2026 to present</p>
-          <div><h3>GCI World 2026, Matsuo-Iwasawa Lab, The University of Tokyo</h3><p>An online AI and data science program: Python, NumPy, Pandas, Matplotlib and machine learning fundamentals.</p></div>
-        </li>
-        <li>
-          <p class="when">Summer 2026</p>
-          <div><h3>ITI Summer Training, Information Technology Institute (Suez Canal branch)</h3><p>Cross-platform mobile app development with Flutter.</p></div>
-        </li>
-        <li>
-          <p class="when">Mar 2025 to present</p>
-          <div><h3>Ministry of Higher Education Scholarship, German University in Cairo</h3><p>Fully funded scholarship for my undergraduate degree.</p></div>
-        </li>
-        <li>
-          <p class="when">2025</p>
-          <div><h3>Digital Egypt Pioneers Initiative (DEPI), through AMIT</h3><p>Technical, soft-skills and coaching tracks.</p></div>
-        </li>
-        <li>
-          <p class="when">Sep 2024 to Jan 2025</p>
-          <div><h3>USAID Scholars Program, American University in Cairo</h3><p>Fully funded scholarship, including a four-month intensive English program (ALA).</p></div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" id="about" aria-labelledby="about-title">
-    <div class="wrap">
-      <h2 class="section-title" id="about-title">About</h2>
-      <p class="about-text">I started university at AUC as a USAID scholar and moved to the German University in Cairo in 2025 on a Ministry of Higher Education scholarship. My coursework runs from digital logic and circuits up to databases, object-oriented design, and logic and functional programming. Outside class I follow business and technology news, watch documentaries, and make content for social media.</p>
-
-      <div class="split" style="margin-top:56px">
-        <div>
-          <h3>Education</h3>
-          <ul class="plain">
-            <li><strong>B.Sc. Computer Science and Engineering</strong><br>German University in Cairo, Faculty of Media Engineering and Technology<br><span class="note">Mar 2025 to 2029 (expected)</span></li>
-            <li><span class="note">Coursework:</span> Data Structures and Algorithms, Object-Oriented Programming (Java), Databases (SQL), Digital Logic Design (VHDL, Assembly), Functional Programming (Haskell), Logic Programming (Prolog), Electronics and Circuits</li>
-          </ul>
-          <h3 style="margin-top:40px">Languages</h3>
-          <ul class="plain">
-            <li><strong>Arabic</strong> <span class="note">native</span></li>
-            <li><strong>English</strong> <span class="note">fluent, IELTS Academic 7.0</span></li>
-            <li><strong>German</strong> <span class="note">conversational</span></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Skills</h3>
-          <ul class="plain">
-            <li><strong>Languages:</strong> Java, Python, C, SQL (T-SQL)</li>
-            <li><strong>Also in coursework:</strong> Haskell, Prolog, VHDL, Assembly</li>
-            <li><strong>Frameworks and databases:</strong> JavaFX, Flask, Microsoft SQL Server</li>
-            <li><strong>Concepts:</strong> OOP, data structures and algorithms, database design (EERD), GUI design, event-driven programming</li>
-            <li><strong>Tools:</strong> Git and GitHub, IntelliJ IDEA, Eclipse, Visual Studio, Quartus Prime, PSpice, MATLAB</li>
-          </ul>
-        </div>
+        <figure class="visual cut">
+          <svg viewBox="0 0 560 420" role="img" aria-labelledby="filter-fig">
+            <title id="filter-fig">The shape of a band-pass response: low and high frequencies are cut, frequencies in the pass band go through.</title>
+            <g class="ln faint"><path d="M60 60V340H520"/><path d="M185 70V340M375 70V340" stroke-dasharray="4 6"/></g>
+            <path class="ln thick" d="M60 330C120 330 150 120 200 110S330 105 360 110S440 330 520 335"/>
+            <g class="tx">
+              <text x="232" y="92">pass band</text>
+              <text x="440" y="372" class="sm">frequency</text>
+              <text x="14" y="52" class="sm">gain</text>
+              <text x="140" y="372" class="sm">low cut-off</text>
+              <text x="330" y="372" class="sm">high cut-off</text>
+            </g>
+          </svg>
+        </figure>
       </div>
     </div>
   </section>
 
+  <div class="band">
+    <section class="section" id="training" aria-labelledby="training-title">
+      <div class="wrap ed">
+        <h2 class="section-title" id="training-title">Training and scholarships</h2>
+        <ol class="rows" reversed>
+          <li>
+            <p class="when">Sep 2026 to present</p>
+            <div><h3>GCI World 2026, Matsuo-Iwasawa Lab, The University of Tokyo</h3><p>An online AI and data science program: Python, NumPy, Pandas, Matplotlib and machine learning fundamentals.</p></div>
+          </li>
+          <li>
+            <p class="when">Mar 2025 to present</p>
+            <div><h3>Ministry of Higher Education Scholarship, German University in Cairo</h3><p>Fully funded scholarship for my undergraduate degree.</p></div>
+          </li>
+          <li>
+            <p class="when">Sep 2024 to Jan 2025</p>
+            <div><h3>USAID Scholars Program, American University in Cairo</h3><p>Fully funded scholarship, including a four-month intensive English program (ALA).</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="wrap ed">
+        <h2 class="section-title" id="about-title">About</h2>
+        <div>
+          <p class="about-text">I started university at AUC as a USAID scholar and moved to the German University in Cairo in 2025 on a Ministry of Higher Education scholarship. My coursework runs from digital logic and circuits up to databases, object-oriented design, and logic and functional programming. Outside class I follow business and technology news, watch documentaries, and make content for social media.</p>
+          <div class="split">
+            <div>
+              <h3>Education</h3>
+              <ul class="plain">
+                <li><strong>B.Sc. Computer Science and Engineering</strong><br>German University in Cairo, Faculty of Media Engineering and Technology<br><span class="note">Mar 2025 to 2029 (expected)</span></li>
+                <li><span class="note">Coursework:</span> Data Structures and Algorithms, Object-Oriented Programming (Java), Databases (SQL), Digital Logic Design (VHDL, Assembly), Functional Programming (Haskell), Logic Programming (Prolog), Electronics and Circuits</li>
+              </ul>
+              <h3 class="gap">Languages</h3>
+              <ul class="plain">
+                <li><strong>Arabic</strong> <span class="note">native</span></li>
+                <li><strong>English</strong> <span class="note">fluent, IELTS Academic 7.0</span></li>
+                <li><strong>German</strong> <span class="note">conversational</span></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Skills</h3>
+              <ul class="plain">
+                <li><strong>Languages:</strong> Java, Python, C, SQL (T-SQL)</li>
+                <li><strong>Also in coursework:</strong> Haskell, Prolog, VHDL, Assembly</li>
+                <li><strong>Frameworks and databases:</strong> JavaFX, Flask, Microsoft SQL Server</li>
+                <li><strong>Concepts:</strong> OOP, data structures and algorithms, database design (EERD), GUI design, event-driven programming</li>
+                <li><strong>Tools:</strong> Git and GitHub, IntelliJ IDEA, Eclipse, Visual Studio, Quartus Prime, PSpice, MATLAB</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <section class="section" id="github" aria-labelledby="github-title">
-    <div class="wrap">
+    <div class="wrap ed">
       <h2 class="section-title" id="github-title">On GitHub</h2>
-      <ul class="repos" id="repo-list">
-        <li><a href="https://github.com/MM6111/magym-logistics">magym-logistics</a><p>Delivery platform: SQL Server database and Flask web app.</p></li>
-        <li><a href="https://github.com/MM6111/doordash-board-game">doordash-board-game</a><p>Turn-based board game in Java and JavaFX.</p></li>
-        <li><a href="https://github.com/MM6111/restaurant-planning-system">restaurant-planning-system</a><p>Reservation scheduler in Prolog, supply planner in Haskell.</p></li>
-        <li><a href="https://github.com/MM6111/MM6111.github.io">MM6111.github.io</a><p>The source of this website.</p></li>
-      </ul>
-      <p class="repos-note" id="repo-note">This list updates itself from <a href="https://github.com/MM6111">github.com/MM6111</a>.</p>
+      <div>
+        <ul class="repos" id="repo-list">
+          <li><a href="https://github.com/MM6111/magym-logistics">magym-logistics</a><p>Delivery platform: SQL Server database and Flask web app.</p></li>
+          <li><a href="https://github.com/MM6111/doordash-board-game">doordash-board-game</a><p>Turn-based board game in Java and JavaFX.</p></li>
+          <li><a href="https://github.com/MM6111/restaurant-planning-system">restaurant-planning-system</a><p>Reservation scheduler in Prolog, supply planner in Haskell.</p></li>
+          <li><a href="https://github.com/MM6111/MM6111.github.io">MM6111.github.io</a><p>The source of this website.</p></li>
+        </ul>
+        <p class="repos-note">This list updates itself from <a href="https://github.com/MM6111">github.com/MM6111</a>.</p>
+      </div>
     </div>
   </section>
 </main>

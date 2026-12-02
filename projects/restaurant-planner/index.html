@@ -41,7 +41,7 @@
     <a class="back" href="/#projects">All projects</a>
     <h1>Restaurant Planning System</h1>
     <p class="lede">Two milestones on one restaurant: a Prolog program that schedules reservations under real constraints, and a Haskell program that plans ingredient orders and expenses.</p>
-    <dl class="facts"><div><dt>When</dt><dd>Spring 2026</dd></div><div><dt>Course</dt><dd>Concepts of Programming Languages (CSEN 403), GUC</dd></div><div><dt>Team</dt><dd>Team project</dd></div><div><dt>Stack</dt><dd>Prolog, Haskell</dd></div></dl>
+    <dl class="facts"><div><dt>When</dt><dd>Spring 2026</dd></div><div><dt>Course</dt><dd>Concepts of Programming Languages (CSEN 403), GUC</dd></div><div><dt>Paradigms</dt><dd>Logic, functional</dd></div><div><dt>Stack</dt><dd>Prolog, Haskell</dd></div></dl>
     <div class="actions"><a class="btn btn-solid" href="/projects/restaurant-planner/demo/">Try the live demo</a><a class="btn btn-line" href="https://github.com/MM6111/restaurant-planning-system">Code on GitHub</a></div>
   </div>
 </section>
@@ -49,7 +49,7 @@
   <div class="wrap">
     <div class="prose">
       <h2>Prolog: who sits where, and when</h2>
-      <p>The restaurant is a knowledge base of groups, staff, tables, recipes and orders. The scheduler uses unification, recursion and backtracking to find a plan where:</p>
+      <p>We modelled the restaurant as a knowledge base of groups, staff, tables, recipes and orders. Our scheduler uses unification, recursion and backtracking to find a plan where:</p>
       <ul>
         <li>every table can seat its whole group,</li>
         <li>each group gets its preferred time, morning or evening,</li>
@@ -64,14 +64,14 @@
       <p>Other predicates expand ordered dishes into ingredients, group them by date, and export the schedule and the shopping list as CSV.</p>
 
       <h2>Haskell: what to order, and what it costs</h2>
-      <p>The second milestone is built on recursive algebraic data types: a recipe can contain other recipes, and an expense category can contain other categories.</p>
+      <p>We built the second milestone on recursive algebraic data types: a recipe can contain other recipes, and an expense category can contain other categories.</p>
 <pre><code>data Ingredient = SimpleIngredient String | Recipe String [Ingredient]
 data Expense    = Item String Price Date | Category String [Expense]
 
 calculateTotalExpenses :: Expense -&gt; Price
 calculateTotalExpenses (Item n p d) = p
 calculateTotalExpenses (Category n list) = sum (map calculateTotalExpenses list)</code></pre>
-      <p>The planner flattens nested recipes, subtracts each supplier’s lead time from the date an ingredient is needed, merges repeated supplies, and sorts the plan by date. It also finds the most-ordered dishes and counts the items under any expense category.</p>
+      <p>Our planner flattens nested recipes, subtracts each supplier’s lead time from the date an ingredient is needed, merges repeated supplies, and sorts the plan by date. It also finds the most-ordered dishes and counts the items under any expense category.</p>
 
       <h2>The live demo</h2>
       <p><a href="/projects/restaurant-planner/demo/">The demo</a> runs the unchanged Prolog file in your browser through SWI-Prolog compiled to WebAssembly. Edit groups, tables and staff, generate a schedule, then send its shopping list to the supplies tab. That tab is a JavaScript adaptation of the Haskell functions, labelled as such. The demo interface was built by my teammate Adam Ibrahim.</p>
