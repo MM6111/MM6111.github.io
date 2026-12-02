@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGYM Logistics | Mohamed Mostafa Hassan</title>
+<meta name="description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Team project for Databases I at GUC.">
+<link rel="canonical" href="https://mm6111.github.io/projects/magym-logistics/">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MAGYM Logistics">
+<meta property="og:description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Team project for Databases I at GUC.">
+<meta property="og:url" content="https://mm6111.github.io/projects/magym-logistics/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=460">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=180">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=72" alt="" width="36" height="36">Mohamed Mostafa Hassan</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/cv/Mohamed_Mostafa_Hassan_CV.pdf">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="case-hero">
+  <div class="wrap">
+    <a class="back" href="/#projects">All projects</a>
+    <h1>MAGYM Logistics</h1>
+    <p class="lede">A delivery platform for local restaurants and pharmacies. One cart can hold items from several shops, and checkout splits it into a suborder for each one.</p>
+    <dl class="facts"><div><dt>When</dt><dd>Sep 2026 to present</dd></div><div><dt>Course</dt><dd>Databases I (CSEN 501), GUC</dd></div><div><dt>Team</dt><dd>Team project</dd></div><div><dt>My part</dt><dd>Admin dashboard</dd></div></dl>
+    <div class="actions"><a class="btn btn-solid" href="https://github.com/MM6111/magym-logistics">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics/commits?author=MM6111">My commits</a></div>
+  </div>
+</section>
+<section class="section on-white">
+  <div class="wrap">
+    <div class="prose">
+      <h2>How an order moves</h2>
+      <ol>
+        <li>A customer fills a cart with products from local businesses.</li>
+        <li>At checkout the order splits into one suborder per business. The payment belongs to the main order.</li>
+        <li>Riders deliver each suborder.</li>
+        <li>The customer leaves feedback on each suborder separately.</li>
+      </ol>
+      <p>Zones decide where the platform delivers and what delivery costs. Vouchers give customers discounts. There are four roles (admin, partner, rider and customer) and two kinds of business (restaurant and pharmacy).</p>
+
+      <h2>Milestone 1: the design</h2>
+      <p>The team modelled the platform as an enhanced entity-relationship diagram, then mapped it to a relational schema of 25 relations.</p>
+    </div>
+    <figure>
+      <div class="shot cut"><img src="https://raw.githubusercontent.com/MM6111/magym-logistics/main/docs/eerd-preview.webp" alt="MAGYM Logistics EERD: the user hierarchy (admin, partner, rider, customer), the business hierarchy (restaurant, pharmacy), and carts, orders, suborders, payments, deliveries, feedback, zones and vouchers." width="1500" height="1209"></div>
+      <figcaption>The full diagram is in the repository as <a href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms1/eerd.pdf">a PDF</a> and as an editable draw.io file.</figcaption>
+    </figure>
+    <div class="prose">
+      <h2>Milestone 2: the database</h2>
+      <p>The schema became a 25-table Microsoft SQL Server database with T-SQL stored procedures, functions and 8 reporting views, covering accounts and administration, the catalogue and checkout, delivery and refunds, and reporting. It passes all 108 public tests.</p>
+
+      <h2>Milestone 3: the web app, and my part</h2>
+      <p>The third milestone puts a Flask interface on the database for every role. I built the admin side:</p>
+      <ul>
+        <li>A home page with platform health: key metrics and alerts that need attention.</li>
+        <li>Zone management, and a page that compares zones side by side.</li>
+        <li>Rider management.</li>
+        <li>A daily revenue report.</li>
+        <li>A reusable date-range picker, written once as a template macro and used by the report pages.</li>
+      </ul>
+      <p>Each of these is a separate commit under my name in the <a href="https://github.com/MM6111/magym-logistics/commits?author=MM6111">repository history</a>.</p>
+
+      <table>
+        <thead><tr><th>Milestone</th><th>Work</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>EERD and relational schema</td><td>Done</td></tr>
+          <tr><td>2</td><td>T-SQL procedures, functions and views</td><td>Done</td></tr>
+          <tr><td>3</td><td>Flask web interface</td><td>In progress</td></tr>
+        </tbody>
+      </table>
+      <nav class="next" aria-label="More projects"><a href="/projects/restaurant-planner/">Restaurant Planning System</a><a href="/projects/doordash/">DooRDasH</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <h2 class="section-title">Contact</h2>
+    <a class="email" href="mailto:mohamed.mostafa200300400@gmail.com">mohamed.mostafa200300400@gmail.com</a>
+    <ul class="foot-links">
+      <li><a href="https://www.linkedin.com/in/mm611">LinkedIn</a></li>
+      <li><a href="https://github.com/MM6111">GitHub</a></li>
+      <li><a href="/cv/Mohamed_Mostafa_Hassan_CV.pdf">CV (PDF)</a></li>
+    </ul>
+    <div class="foot-base">
+      <p>© 2026 Mohamed Mostafa Hassan. <a href="https://github.com/MM6111/MM6111.github.io">Source on GitHub</a></p>
+      <svg viewBox="64 180 348 108" aria-hidden="true"><path d="M64 200L107 180V287H64Z"/><path d="M123 180H166V287H123Z"/><path d="M181 180H196Q224 180 224 208V287H181Z"/><path d="M251 180H295V287H251Z"/><path d="M310 180H354V287H310Z"/><path d="M368 180H380Q412 180 412 210V264L368 286Z"/></svg>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

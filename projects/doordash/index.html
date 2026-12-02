@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DooRDasH | Mohamed Mostafa Hassan</title>
+<meta name="description" content="A two-player JavaFX board game with an object-oriented engine and 165 JUnit tests. Team project for CSEN 401 at GUC.">
+<link rel="canonical" href="https://mm6111.github.io/projects/doordash/">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DooRDasH">
+<meta property="og:description" content="A two-player JavaFX board game with an object-oriented engine and 165 JUnit tests. Team project for CSEN 401 at GUC.">
+<meta property="og:url" content="https://mm6111.github.io/projects/doordash/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=460">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=180">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=72" alt="" width="36" height="36">Mohamed Mostafa Hassan</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/cv/Mohamed_Mostafa_Hassan_CV.pdf">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="case-hero">
+  <div class="wrap">
+    <a class="back" href="/#projects">All projects</a>
+    <h1>DooRDasH</h1>
+    <p class="lede">A two-player board game adapted from Snakes and Ladders and themed on Monsters, Inc. Players race across a 100-cell board collecting energy, and win by reaching Boo’s door on cell 99 with at least 1,000 energy.</p>
+    <dl class="facts"><div><dt>When</dt><dd>Spring 2026</dd></div><div><dt>Course</dt><dd>CSEN 401, GUC</dd></div><div><dt>Team</dt><dd>Four students</dd></div><div><dt>Stack</dt><dd>Java, JavaFX, JUnit</dd></div></dl>
+    <div class="actions"><a class="btn btn-solid" href="https://github.com/MM6111/doordash-board-game">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/doordash-board-game/blob/main/docs/GAMEPLAY.md">Gameplay guide</a></div>
+  </div>
+</section>
+<section class="section on-white">
+  <div class="wrap">
+    <figure style="margin-top:0">
+      <div class="shot cut"><img src="https://raw.githubusercontent.com/MM6111/doordash-board-game/main/docs/gameplay.png" alt="DooRDasH game screen: a 10 by 10 board with doors and hazards, player panels with energy bars, dice and power-up controls, and an action log." width="1003" height="709"></div>
+      <figcaption>The JavaFX game screen.</figcaption>
+    </figure>
+    <div class="prose">
+      <h2>Three class families</h2>
+      <p>The rules live in three hierarchies. Shared state sits in the base class and each subclass defines only what makes it different.</p>
+    </div>
+    <table>
+      <thead><tr><th>Base class</th><th>Subclasses</th><th>What they do</th></tr></thead>
+      <tbody>
+        <tr><td><code>Monster</code> (abstract)</td><td><code>Dasher</code>, <code>Dynamo</code>, <code>MultiTasker</code>, <code>Schemer</code></td><td>Movement, energy and each character’s power-up</td></tr>
+        <tr><td><code>Card</code> (abstract)</td><td><code>SwapperCard</code>, <code>EnergyStealCard</code>, <code>StartOverCard</code>, <code>ShieldCard</code>, <code>ConfusionCard</code></td><td>One action each, through a shared <code>performAction</code></td></tr>
+        <tr><td><code>Cell</code></td><td><code>DoorCell</code>, <code>MonsterCell</code>, <code>CardCell</code>, and transport cells (<code>ConveyorBelt</code>, <code>ContaminationSock</code>)</td><td>What happens when a player lands, through a shared <code>onLand</code></td></tr>
+      </tbody>
+    </table>
+    <div class="prose">
+      <p>Because every cell answers <code>onLand</code>, the board never needs to know which kind of cell it is dealing with. A <code>CanisterModifier</code> interface gives energy-changing effects one contract.</p>
+
+      <h2>An engine you can test</h2>
+      <ul>
+        <li><code>Game</code> runs setup, turns, power-ups and the win condition.</li>
+        <li><code>Board</code> handles the grid, movement, the card pile and cell effects.</li>
+        <li><code>DataLoader</code> reads characters, cards and cells from CSV files.</li>
+        <li>Custom exceptions cover invalid moves, too little energy and malformed data.</li>
+      </ul>
+      <p>The engine does not depend on JavaFX, so the rules can be tested on their own. 165 JUnit tests check movement, energy changes, card effects and invalid actions, and the build runs on Windows, macOS and Linux.</p>
+
+      <h2>The interface</h2>
+      <p>A JavaFX view and controller sit on top of the engine: a menu to pick a side, the 10 × 10 board with animated movement, character panels with energy bars, dice and power-up controls, a log of every action, and a victory screen.</p>
+
+      <h2>Run it</h2>
+      <p>Install JDK 21, download the repository, and from the folder with <code>pom.xml</code> run:</p>
+<pre><code><span class="c"># Windows</span>
+.\mvnw.cmd javafx:run
+<span class="c"># macOS or Linux</span>
+sh ./mvnw javafx:run</code></pre>
+      <p>The Maven wrapper downloads Maven and JavaFX on the first run.</p>
+      <p style="color:var(--grey)">An educational project inspired by <i>Monsters, Inc.</i> Characters, images and music belong to their owners.</p>
+      <nav class="next" aria-label="More projects"><a href="/projects/magym-logistics/">MAGYM Logistics</a><a href="/projects/restaurant-planner/">Restaurant Planning System</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <h2 class="section-title">Contact</h2>
+    <a class="email" href="mailto:mohamed.mostafa200300400@gmail.com">mohamed.mostafa200300400@gmail.com</a>
+    <ul class="foot-links">
+      <li><a href="https://www.linkedin.com/in/mm611">LinkedIn</a></li>
+      <li><a href="https://github.com/MM6111">GitHub</a></li>
+      <li><a href="/cv/Mohamed_Mostafa_Hassan_CV.pdf">CV (PDF)</a></li>
+    </ul>
+    <div class="foot-base">
+      <p>© 2026 Mohamed Mostafa Hassan. <a href="https://github.com/MM6111/MM6111.github.io">Source on GitHub</a></p>
+      <svg viewBox="64 180 348 108" aria-hidden="true"><path d="M64 200L107 180V287H64Z"/><path d="M123 180H166V287H123Z"/><path d="M181 180H196Q224 180 224 208V287H181Z"/><path d="M251 180H295V287H251Z"/><path d="M310 180H354V287H310Z"/><path d="M368 180H380Q412 180 412 210V264L368 286Z"/></svg>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Planning System | Mohamed Mostafa Hassan</title>
+<meta name="description" content="A Prolog reservation scheduler and a Haskell supply planner, with a live demo that runs Prolog in the browser.">
+<link rel="canonical" href="https://mm6111.github.io/projects/restaurant-planner/">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Restaurant Planning System">
+<meta property="og:description" content="A Prolog reservation scheduler and a Haskell supply planner, with a live demo that runs Prolog in the browser.">
+<meta property="og:url" content="https://mm6111.github.io/projects/restaurant-planner/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=460">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=180">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=72" alt="" width="36" height="36">Mohamed Mostafa Hassan</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/cv/Mohamed_Mostafa_Hassan_CV.pdf">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="case-hero">
+  <div class="wrap">
+    <a class="back" href="/#projects">All projects</a>
+    <h1>Restaurant Planning System</h1>
+    <p class="lede">Two milestones on one restaurant: a Prolog program that schedules reservations under real constraints, and a Haskell program that plans ingredient orders and expenses.</p>
+    <dl class="facts"><div><dt>When</dt><dd>Spring 2026</dd></div><div><dt>Course</dt><dd>Concepts of Programming Languages (CSEN 403), GUC</dd></div><div><dt>Team</dt><dd>Team project</dd></div><div><dt>Stack</dt><dd>Prolog, Haskell</dd></div></dl>
+    <div class="actions"><a class="btn btn-solid" href="/projects/restaurant-planner/demo/">Try the live demo</a><a class="btn btn-line" href="https://github.com/MM6111/restaurant-planning-system">Code on GitHub</a></div>
+  </div>
+</section>
+<section class="section on-white">
+  <div class="wrap">
+    <div class="prose">
+      <h2>Prolog: who sits where, and when</h2>
+      <p>The restaurant is a knowledge base of groups, staff, tables, recipes and orders. The scheduler uses unification, recursion and backtracking to find a plan where:</p>
+      <ul>
+        <li>every table can seat its whole group,</li>
+        <li>each group gets its preferred time, morning or evening,</li>
+        <li>no table is booked twice in the same slot,</li>
+        <li>occupied tables never outnumber the staff on shift.</li>
+      </ul>
+      <p>When no schedule is given, the scheduler collects every group and assigns them; when one is given, it checks it against the same rules. From the original submission:</p>
+<pre><code>schedule_all_reservations(Days, Schedule) :-
+	\+ is_list(Schedule),
+    findall(group(Name, Count, Pref), group(Name, Count, Pref), Groups),
+	assign_groups(Groups, Days, [], Schedule).</code></pre>
+      <p>Other predicates expand ordered dishes into ingredients, group them by date, and export the schedule and the shopping list as CSV.</p>
+
+      <h2>Haskell: what to order, and what it costs</h2>
+      <p>The second milestone is built on recursive algebraic data types: a recipe can contain other recipes, and an expense category can contain other categories.</p>
+<pre><code>data Ingredient = SimpleIngredient String | Recipe String [Ingredient]
+data Expense    = Item String Price Date | Category String [Expense]
+
+calculateTotalExpenses :: Expense -&gt; Price
+calculateTotalExpenses (Item n p d) = p
+calculateTotalExpenses (Category n list) = sum (map calculateTotalExpenses list)</code></pre>
+      <p>The planner flattens nested recipes, subtracts each supplier’s lead time from the date an ingredient is needed, merges repeated supplies, and sorts the plan by date. It also finds the most-ordered dishes and counts the items under any expense category.</p>
+
+      <h2>The live demo</h2>
+      <p><a href="/projects/restaurant-planner/demo/">The demo</a> runs the unchanged Prolog file in your browser through SWI-Prolog compiled to WebAssembly. Edit groups, tables and staff, generate a schedule, then send its shopping list to the supplies tab. That tab is a JavaScript adaptation of the Haskell functions, labelled as such. The demo interface was built by my teammate Adam Ibrahim.</p>
+
+      <h2>Run the originals</h2>
+<pre><code><span class="c"># Prolog (SWI-Prolog), from prolog/</span>
+swipl 48.pl sample_KB.pl
+?- schedule_all_reservations([day(15,2),day(17,2)], Schedule).
+
+<span class="c"># Haskell (GHCi), from haskell/</span>
+ghci 48.hs
+&gt; mostPopularDish ["rice","soup","cake","rice"]</code></pre>
+      <p style="color:var(--grey)">Course briefs, starter types and test data are credited to the German University in Cairo, Dr. Yomna Hassan and Dr. Mary Guindy.</p>
+      <nav class="next" aria-label="More projects"><a href="/projects/doordash/">DooRDasH</a><a href="/projects/magym-logistics/">MAGYM Logistics</a></nav>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-foot" id="contact">
+  <div class="wrap">
+    <h2 class="section-title">Contact</h2>
+    <a class="email" href="mailto:mohamed.mostafa200300400@gmail.com">mohamed.mostafa200300400@gmail.com</a>
+    <ul class="foot-links">
+      <li><a href="https://www.linkedin.com/in/mm611">LinkedIn</a></li>
+      <li><a href="https://github.com/MM6111">GitHub</a></li>
+      <li><a href="/cv/Mohamed_Mostafa_Hassan_CV.pdf">CV (PDF)</a></li>
+    </ul>
+    <div class="foot-base">
+      <p>© 2026 Mohamed Mostafa Hassan. <a href="https://github.com/MM6111/MM6111.github.io">Source on GitHub</a></p>
+      <svg viewBox="64 180 348 108" aria-hidden="true"><path d="M64 200L107 180V287H64Z"/><path d="M123 180H166V287H123Z"/><path d="M181 180H196Q224 180 224 208V287H181Z"/><path d="M251 180H295V287H251Z"/><path d="M310 180H354V287H310Z"/><path d="M368 180H380Q412 180 412 210V264L368 286Z"/></svg>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
