@@ -1,3 +1,14 @@
+// A mailto link does nothing on computers without a mail app, so clicking it also copies the address.
+document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+  a.addEventListener('click', () => {
+    const note = document.getElementById('email-copied');
+    if (!navigator.clipboard || !note) return;
+    navigator.clipboard.writeText(a.href.slice(7)).then(() => {
+      note.textContent = 'Email address copied. If no mail app opened, paste it into your email.';
+    }, () => {});
+  });
+});
+
 // Project tabs. Without JavaScript every panel stays visible.
 (() => {
   const tabs = [...document.querySelectorAll('[role="tab"]')];

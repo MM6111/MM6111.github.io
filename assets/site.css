@@ -215,8 +215,9 @@ figcaption { color: var(--grey); font-size: .9375rem; margin-top: 10px; }
   font-weight: 700;
   font-variation-settings: "wdth" 112;
   overflow-wrap: anywhere;
-  margin-bottom: 28px;
+  margin-bottom: 4px;
 }
+.copied { color: var(--grey-on-black); min-height: 1.6em; margin: 0 0 24px; font-size: .9375rem; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 28px; list-style: none; margin: 0 0 72px; padding: 0; font-weight: 600; }
 .foot-base { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-top: 1px solid #333; padding-top: 24px; color: var(--grey-on-black); font-size: .9375rem; }
 .foot-base p { margin: 0; }
