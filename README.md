@@ -7,3 +7,5 @@ Plain HTML, CSS and a little JavaScript, served by GitHub Pages from `main`. No 
 - `index.html` is the home page. `assets/site.js` reads public data from the GitHub API to show when each project was last updated and to list repositories.
 - `projects/` holds a page per project. `projects/restaurant-planner/demo/` is the interactive Prolog demo from [restaurant-planning-system](https://github.com/MM6111/restaurant-planning-system).
 - `cv/` holds the CV linked from the site. Replace the PDF with a new one under the same name to update it.
+
+To change the styles or script, edit `assets/site.css` or `assets/site.js`, then run `python3 tools/inline.py` to copy them into every page.

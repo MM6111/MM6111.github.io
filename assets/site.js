@@ -84,5 +84,13 @@
     }));
   };
 
-  load().then(repos => { showDates(repos); showList(repos); }).catch(() => { /* static content stays */ });
+  // Ask GitHub only when the projects or the repo list come near the screen, not during page load.
+  const run = () => load().then(repos => { showDates(repos); showList(repos); }).catch(() => { /* static content stays */ });
+  const targets = [document.querySelector('.tabs'), document.getElementById('github')].filter(Boolean);
+  if (!targets.length) return;
+  if (!('IntersectionObserver' in window)) return run();
+  const io = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) { io.disconnect(); run(); }
+  }, { rootMargin: '100px' });
+  targets.forEach(t => io.observe(t));
 })();

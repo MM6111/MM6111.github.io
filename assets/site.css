@@ -1,4 +1,6 @@
 /* Black and white, taken from the mm logo. The logo's bars and chamfered corners are the only ornament. */
+/* Archivo, limited to wdth 100-125 and wght 400-800 and subset to the characters the site uses (OFL, see archivo-OFL.txt) */
+@font-face { font-family: "Archivo"; src: url(/assets/archivo.woff2) format("woff2"); font-weight: 400 800; font-stretch: 100% 125%; font-display: swap; }
 :root {
   --black: #000;
   --white: #fff;
@@ -7,8 +9,7 @@
   --rule: #d4d4d4;
   --panel: #f2f2f2;
   --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  --arabic: "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
   --wrap: 1180px;
   --gutter: clamp(20px, 5vw, 48px);
   --chamfer: 28px;
@@ -43,7 +44,7 @@ p { margin: 0 0 1em; }
 .site-head { background: var(--black); color: var(--white); }
 .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; }
-.brand img { width: 36px; height: 36px; }
+.brand svg { width: 36px; height: 11px; fill: currentColor; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: 4px 26px; list-style: none; margin: 0; padding: 0; }
 .site-nav a { text-decoration: none; font-weight: 500; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { text-decoration: underline; }
@@ -112,6 +113,8 @@ p { margin: 0 0 1em; }
 .ed > .section-title { border-top: 6px solid var(--black); padding-top: 24px; align-self: start; font-size: clamp(2rem, 3.4vw, 2.75rem); font-variation-settings: "wdth" 112; }
 .ed > :not(.section-title) { padding-top: 30px; }
 .band { background: #f4f4f4; padding-block: clamp(64px, 9vw, 120px); }
+/* skip rendering work for sections far below the fold */
+.band, #github { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
 .band .section { padding-block: 0; }
 .band .section + .section { margin-top: clamp(64px, 9vw, 120px); }
 .gap { margin-top: 40px; }
