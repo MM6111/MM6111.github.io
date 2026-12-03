@@ -1,16 +1,18 @@
 """WSGI entry for gunicorn: loads the project's own app.py from the release live.py chose.
 
-Two settings differ from running the project on a laptop, both without touching its files:
+Three things differ from running the project on a laptop, all without touching its files:
 - the connection string: config.py uses Windows sign-in (Trusted_Connection), which Linux has
   no account for, so it signs in to the local SQL Server with a password instead; and
 - cookies: the portfolio shows the app inside a frame on another site, where browsers only
   keep cookies marked SameSite=None; Secure (and Partitioned for browsers that block
-  third-party cookies), so the sign-in session and language choice stay remembered there.
+  third-party cookies), so the sign-in session and language choice stay remembered there; and
+- a connection to SQL Server waits up to 30 seconds for it, because live.py restarts it after an update.
 """
 import json
 import os
 import re
 import sys
+import time
 
 state = json.load(open(os.environ.get('LIVE_STATE', '/data/current.json')))
 os.environ['DB_NAME'] = state['db']
@@ -23,6 +25,24 @@ PASSWORD = open('/opt/live/sa_password').read().strip()
 config.Config.get_connection_string = classmethod(lambda cls: (
     f'DRIVER={{{cls.DB_DRIVER}}};SERVER=127.0.0.1;DATABASE={cls.DB_NAME};'
     f'UID=sa;PWD={PASSWORD};Encrypt=no;TrustServerCertificate=yes;'))
+
+import db  # noqa: E402
+import pyodbc  # noqa: E402
+
+open_connection = db.get_connection
+
+
+def get_connection():
+    # live.py restarts SQL Server after an update; wait for it rather than fail the request
+    for _ in range(30):
+        try:
+            return open_connection()
+        except pyodbc.Error:
+            time.sleep(1)
+    return open_connection()
+
+
+db.get_connection = get_connection
 
 from app import app as flask_app  # noqa: E402
 

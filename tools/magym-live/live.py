@@ -83,6 +83,15 @@ def start_sql_server():
     sys.exit('SQL Server did not start in 3 minutes')
 
 
+def restart_sql_server(proc):
+    """Building a database leaves SQL Server holding memory it does not give back: on Linux it
+    sizes itself for at least 2 GB, the whole instance here. A restart returns it; serve.py makes
+    requests wait the few seconds instead of failing."""
+    proc.terminate()
+    proc.wait()
+    return start_sql_server()
+
+
 def read_sql(path):
     """Same decoding as the course grader (grader.py)."""
     raw = open(path, 'rb').read()
@@ -249,37 +258,44 @@ def main():
     web = start_gunicorn()
     log('serving', current_state()['sha'])
 
+    procs = {'sql': sql, 'web': web}
+
     def stop(*_):
-        web.terminate()
-        sql.terminate()
-        web.wait()
-        sql.wait()
+        for p in procs.values():
+            p.terminate()
+        for p in procs.values():
+            p.wait()
         sys.exit(0)
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
 
     failed = {}  # commit -> when it failed; retried every RETRY seconds in case the cause was passing
     while True:
-        for p, name in ((sql, 'SQL Server'), (web, 'gunicorn')):
+        for name, p in procs.items():
             if p.poll() is not None:
                 sys.exit(f'{name} stopped with code {p.returncode}')
         sha = None
         try:
             sha = newest_sha()
-            running = current_state()['sha']
-            if sha != running and time.time() - failed.get(sha, 0) > RETRY:
+            running = current_state()
+            if sha != running['sha'] and time.time() - failed.get(sha, 0) > RETRY:
                 log('new commit', sha, '- building')
                 state = prepare(sha)
                 write_state(STATE, state)
                 web.send_signal(signal.SIGHUP)  # new workers load the new code; old ones finish their requests
                 log('now serving', sha)
-                cleanup({sha, running})  # old workers may still read the previous release's templates
+                time.sleep(35)  # gunicorn's graceful timeout, so no request still uses the old database
+                conn = connect()
+                drop_db(conn, running['db'])
+                conn.close()
+                procs['sql'] = restart_sql_server(procs['sql'])
+                cleanup({sha})
+                log('update done', sha)
         except Exception as e:  # keep serving the running version whatever went wrong
             log('update skipped:', e)
             if sha:
                 failed[sha] = time.time()
         time.sleep(POLL)
-
 
 if __name__ == '__main__':
     main()

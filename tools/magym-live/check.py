@@ -109,8 +109,8 @@ def check_update(main_sha):
     try:
         while time.time() < deadline:
             logs = subprocess.run(['docker', 'logs', 'live'], capture_output=True, text=True).stdout
-            if f'now serving {main_sha}' in logs:
-                time.sleep(5)  # old workers finish, new ones take over
+            if f'update done {main_sha}' in logs:  # swapped, old database dropped, SQL Server restarted
+                time.sleep(5)
                 break
             if 'update skipped' in logs:
                 problems.append('update failed: ' + logs[logs.index('update skipped'):][:300])
