@@ -12,6 +12,7 @@ import http.cookiejar
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -86,33 +87,42 @@ def check_pages():
 
 
 def check_update(main_sha):
-    """Hit the site continuously while the container moves to main; every answer must be 200."""
-    deadline, failures, hits = time.time() + 600, 0, 0
-    while time.time() < deadline:
-        logs = subprocess.run(['docker', 'logs', 'live'], capture_output=True, text=True).stdout
-        if f'now serving {main_sha}' in logs:
-            break
-        if 'update skipped' in logs:
-            problems.append('update failed: ' + logs[logs.index('update skipped'):][:300])
+    """Four clients hit the site nonstop while the container moves to main; every answer must be 200."""
+    done, results = threading.Event(), []
+
+    def hammer():
+        op = opener()
+        while not done.is_set():
+            try:
+                results.append(get(op, '/')[0])
+            except OSError as e:
+                results.append(str(e))
+
+    clients = [threading.Thread(target=hammer) for _ in range(4)]
+    for c in clients:
+        c.start()
+    deadline = time.time() + 600
+    try:
+        while time.time() < deadline:
+            logs = subprocess.run(['docker', 'logs', 'live'], capture_output=True, text=True).stdout
+            if f'now serving {main_sha}' in logs:
+                time.sleep(5)  # old workers finish, new ones take over
+                break
+            if 'update skipped' in logs:
+                problems.append('update failed: ' + logs[logs.index('update skipped'):][:300])
+                return
+            time.sleep(0.5)
+        else:
+            problems.append('the container did not move to main within 10 minutes')
             return
-        try:
-            status = get(opener(), '/')[0]
-        except OSError as e:
-            status = str(e)
-        hits += 1
-        if status != 200:
-            failures += 1
-        time.sleep(0.2)
-    else:
-        problems.append('the container did not move to main within 10 minutes')
-        return
-    for _ in range(25):  # and right after the switch
-        hits += 1
-        if get(opener(), '/')[0] != 200:
-            failures += 1
+    finally:
+        done.set()
+        for c in clients:
+            c.join()
+    failures = [r for r in results if r != 200]
     if failures:
-        problems.append(f'{failures} of {hits} requests failed during the update')
-    print(f'::notice::update to {main_sha[:7]}: {hits} requests during the switch, {failures} failed')
+        problems.append(f'{len(failures)} of {len(results)} requests failed during the update: {failures[:3]}')
+    print(f'::notice::update to {main_sha[:7]}: {len(results)} requests during the switch, {len(failures)} failed')
 
 
 def check_speed():
