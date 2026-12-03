@@ -25,7 +25,8 @@ import urllib.request
 
 import pyodbc
 
-REPO = os.environ.get('SOURCE_REPO', 'Adam-Ahmed1/magym-logistics')  # the team repository
+# the team repository (the workflow reads this line too)
+REPO = os.environ.get('SOURCE_REPO', 'Adam-Ahmed1/magym-logistics')
 BRANCH = os.environ.get('SOURCE_BRANCH', 'main')
 POLL = int(os.environ.get('POLL_SECONDS', '20'))
 RETRY = 600
