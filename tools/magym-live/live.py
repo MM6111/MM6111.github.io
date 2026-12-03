@@ -226,7 +226,7 @@ def cleanup(keep):
 
 def start_gunicorn():
     return subprocess.Popen(['/opt/venv/bin/gunicorn', '--bind', f'0.0.0.0:{PORT}', '--chdir', HERE,
-                             '--workers', '2', '--threads', '4', '--worker-class', 'gthread',
+                             '--workers', '1', '--threads', '8', '--worker-class', 'gthread',
                              '--timeout', '60', '--graceful-timeout', '30', '--access-logfile', '-',
                              'serve:app'])
 
