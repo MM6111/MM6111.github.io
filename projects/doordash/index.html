@@ -40,7 +40,7 @@
     <h1>DooRDasH</h1>
     <p class="lede">A two-player board game adapted from Snakes and Ladders and themed on Monsters, Inc. Players race across a 100-cell board collecting energy, and win by reaching Boo’s door on cell 99 with at least 1,000 energy.</p>
     <dl class="facts"><div><dt>When</dt><dd>Spring 2026</dd></div><div><dt>Course</dt><dd>CSEN 401, GUC</dd></div><div><dt>Tests</dt><dd>165 JUnit</dd></div><div><dt>Stack</dt><dd>Java, JavaFX, JUnit</dd></div></dl>
-    <div class="actions"><a class="btn btn-solid" href="https://github.com/MM6111/doordash-board-game">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/doordash-board-game/blob/main/docs/GAMEPLAY.md">Gameplay guide</a></div>
+    <div class="actions"><a class="btn btn-solid" href="/projects/doordash/play/">Try the game</a><a class="btn btn-line" href="https://github.com/MM6111/doordash-board-game">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/doordash-board-game/blob/main/docs/GAMEPLAY.md">Gameplay guide</a></div>
   </div>
 </section>
 <section class="section on-white">
@@ -76,6 +76,8 @@
       <h2>The interface</h2>
       <p>A JavaFX view and controller sit on top of the engine: a menu to pick a side, the 10 × 10 board with animated movement, character panels with energy bars, dice and power-up controls, a log of every action, and a victory screen.</p>
 
+      <h2>Play it in the browser</h2>
+      <p><a href="/projects/doordash/play/">The browser version</a> is the same game without installing Java. The engine is a line-by-line JavaScript port of the Java classes, checked against the real Java engine over 3,000 complete games. The screens, animations, music, messages and the W and E test keys follow the JavaFX interface.</p>
       <h2>Run it</h2>
       <p>Install JDK 21, download the repository, and from the folder with <code>pom.xml</code> run:</p>
 <pre><code><span class="c"># Windows</span>

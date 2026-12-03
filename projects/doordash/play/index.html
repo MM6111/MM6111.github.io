@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DooRDasH - Start Clocking In</title>
+<meta name="description" content="Play DooRDasH, a two-player JavaFX board game from CSEN 401 at GUC, in your browser.">
+<link rel="canonical" href="https://mm6111.github.io/projects/doordash/play/">
+<meta name="theme-color" content="#1e1e1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 460 460%22%3E%3Crect width=%22460%22 height=%22460%22/%3E%3Cpath fill=%22%23fff%22 d=%22M64 200L107 180V287H64ZM123 180H166V287H123ZM181 180H196Q224 180 224 208V287H181ZM251 180H295V287H251ZM310 180H354V287H310ZM368 180H380Q412 180 412 210V264L368 286Z%22/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="modulepreload" href="fx.js">
+<link rel="modulepreload" href="engine.js">
+<link rel="modulepreload" href="data.js">
+<link rel="preload" href="assets/Welcome-Screen.webp" as="image" fetchpriority="high">
+<style>
+html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; -webkit-text-size-adjust: 100%; }
+.topbar { position: fixed; left: 0; right: 0; top: 0; height: 32px; display: flex; align-items: center; padding: 0 14px; font: 13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.topbar a { color: #c8c8c8; text-decoration: none; }
+.topbar a:hover, .topbar a:focus-visible { color: #fff; text-decoration: underline; }
+#desktop { position: fixed; inset: 32px 0 0 0; overflow: hidden; font: 12px "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.boot { position: absolute; inset: 0; display: grid; place-items: center; color: #9a9a9a; font-size: 14px; }
+.boot[hidden] { display: none; }
+.hint { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .hint { display: block; position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #9a9a9a; font-size: 13px; }
+}
+
+/* ---- windows ---- */
+.fx-window { position: absolute; left: 0; top: 0; transform: scale(var(--k, 1)); transform-origin: 0 0; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 10px 36px rgba(0,0,0,.5); border-radius: 8px 8px 0 0; contain: layout; }
+.fx-titlebar { height: 30px; display: flex; align-items: center; background: #fff; border-radius: 8px 8px 0 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fx-window:not(.main) .fx-titlebar { cursor: default; }
+.fx-title { flex: 1; padding-left: 12px; font-size: 12px; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-close { width: 46px; height: 30px; border: 0; padding: 0; background: transparent; display: grid; place-items: center; border-radius: 0 8px 0 0; cursor: default; }
+.fx-close svg { width: 10px; height: 10px; stroke: #1a1a1a; stroke-width: 1; fill: none; }
+.fx-close:hover { background: #c42b1c; }
+.fx-close:hover svg { stroke: #fff; }
+.fx-close:focus-visible { outline: 2px solid #039ED3; outline-offset: -2px; }
+.fx-scene-host { position: relative; width: var(--w); height: var(--h); overflow: hidden; }
+.fx-measure { position: absolute; left: -20000px; top: 0; visibility: hidden; }
+
+/* ---- scene and Modena basics ---- */
+.fx-scene { position: relative; overflow: hidden; font: 12px "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #333; line-height: normal; cursor: default; user-select: none; -webkit-user-select: none; outline: none; -webkit-tap-highlight-color: transparent; }
+.fx-scene * { cursor: inherit; box-sizing: border-box; }
+.fx-scene > .fx-root { width: 100%; height: 100%; }
+.fx-root { background: var(--fx-background); }
+.fx-label { display: block; white-space: pre; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; flex-shrink: 0; }
+.fx-label.wrap { white-space: pre-wrap; overflow: visible; }
+.fx-image { display: block; flex-shrink: 0; object-fit: fill; max-width: none; }
+.fx-image.empty { visibility: hidden; }
+.layer { will-change: transform, opacity; }
+.fx-vbox { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 0; }
+.fx-hbox { display: flex; flex-direction: row; align-items: flex-start; min-width: 0; }
+.fx-vbox.center, .fx-hbox.center { align-items: center; justify-content: center; }
+.fx-hbox.center-left { align-items: center; }
+.fx-stack { display: grid; min-width: 0; min-height: 0; }
+.fx-stack > *, .cell > * { grid-area: 1 / 1; place-self: center; }
+.fx-stack > .fill, .fx-stack > .fx-borderpane, .fx-stack > .fx-pane { place-self: stretch; }
+.fx-stack > .top-right, .st-top-right { place-self: start end; }
+.st-bottom-left { place-self: end start; }
+.st-bottom-right { place-self: end end; }
+.st-fill { place-self: stretch !important; }
+.fx-pane { position: relative; }
+.fx-pane > * { position: absolute; }
+.fx-borderpane { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.fx-borderpane > * { position: relative; }
+.bp-top { grid-row: 1; grid-column: 1 / 4; justify-self: start; align-self: start; }
+.bp-bottom { grid-row: 3; grid-column: 1 / 4; }
+.bp-left { grid-row: 2; grid-column: 1; }
+.bp-right { grid-row: 2; grid-column: 3; }
+.bp-center-area { grid-row: 2; grid-column: 2; }
+.al-center { justify-self: center; align-self: center; }
+
+/* Button: Modena layers (shadow highlight, outer border, inner border, body) */
+.fx-button { --o: var(--b-outer); --i: var(--b-inner); --bd: var(--b-body); --t: var(--b-text);
+  position: relative; isolation: isolate; margin: 0; border: 0; border-radius: 3px; padding: .333333em .666667em;
+  font: inherit; font-size: inherit; line-height: normal; color: var(--text, var(--t)); white-space: nowrap; flex-shrink: 0;
+  background: var(--o); box-shadow: 0 1px 0 var(--shadow-hl); outline: none; display: flex; align-items: center; justify-content: center; }
+.fx-button::before, .fx-button::after { content: ""; position: absolute; z-index: -1; }
+.fx-button::before { inset: 1px; border-radius: 2px; background: var(--i); }
+.fx-button::after { inset: 2px; border-radius: 1px; background: var(--bd); }
+.fx-button:hover { --o: var(--h-outer); --i: var(--h-inner); --bd: var(--h-body); --t: var(--h-text); }
+.fx-button:active { --o: var(--p-outer); --i: var(--p-inner); --bd: var(--p-body); --t: var(--p-text); }
+.fx-button:focus { --o: #039ED3; box-shadow: 0 0 0 1.4px #039ED322; }
+.fx-button.flat { background-image: none; }
+.fx-button.flat::before, .fx-button.flat::after { display: none; }
+.fx-button.flat:focus { box-shadow: var(--flat-shadow, none); }
+.fx-button:disabled { opacity: .4; }
+.fx-button.glow { filter: drop-shadow(0 0 7px #fff); }
+.fx-button-text { display: block; }
+
+/* ProgressBar: track layers, bar inset 3 3 4 3; JavaFX lets a VBox squeeze it */
+.fx-progress { position: relative; height: 1.5em; flex-shrink: 0; border-radius: 4px; background: var(--shadow-hl); }
+.fx-progress::before, .fx-progress::after { content: ""; position: absolute; }
+.fx-progress::before { inset: 0 0 1px 0; border-radius: 3px; background: linear-gradient(var(--text-box-border-d), var(--text-box-border)); }
+.fx-progress::after { inset: 1px 1px 2px 1px; border-radius: 2px; background: linear-gradient(var(--track-a), #fff, var(--track-c), var(--track-d)); }
+.fx-progress > .bar { position: absolute; z-index: 1; left: 3px; top: 3px; bottom: 4px; width: max(0px, calc(100% * var(--p) - 6px)); border-radius: 2px; background: var(--bar); }
+
+/* ScrollPane with a transparent background, and Modena scroll bars */
+.fx-scroll { overflow-x: hidden; overflow-y: auto; padding: 1px; flex-shrink: 0; align-self: stretch; outline: none; overscroll-behavior: contain; }
+.fx-scroll > .fx-vbox { align-items: stretch; }
+.fx-scene ::-webkit-scrollbar { width: 14px; height: 14px; }
+.fx-scene ::-webkit-scrollbar-track { background: linear-gradient(to right, var(--sb-a), var(--sb-b) 50%, var(--sb-a)); box-shadow: inset 1px 0 var(--sb-edge), inset -1px 0 var(--sb-edge); }
+.fx-scene ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 4px; background: var(--thumb-body) padding-box; box-shadow: inset 0 0 0 1px var(--thumb-outer); }
+.fx-scene ::-webkit-scrollbar-button:single-button { display: block; height: 14px; background: linear-gradient(to right, var(--sb-a), var(--sb-b) 50%, var(--sb-a)) ; background-repeat: no-repeat; }
+.fx-scene ::-webkit-scrollbar-button:vertical:decrement { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 9h8L7 5z' fill='%23828282'/%3E%3C/svg%3E") center no-repeat, linear-gradient(to right, var(--sb-a), var(--sb-b) 50%, var(--sb-a)); }
+.fx-scene ::-webkit-scrollbar-button:vertical:increment { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 5h8L7 9z' fill='%23828282'/%3E%3C/svg%3E") center no-repeat, linear-gradient(to right, var(--sb-a), var(--sb-b) 50%, var(--sb-a)); }
+.fx-scene ::-webkit-scrollbar-button:vertical:start:increment, .fx-scene ::-webkit-scrollbar-button:vertical:end:decrement { display: none; }
+
+/* TextArea (not editable, wraps), dark -fx-control-inner-background, Consolas */
+.fx-textarea { flex: 1 1 10px; min-width: 0; min-height: 100px; margin: 0; resize: none; border: 1px solid var(--text-box-border); border-radius: 3px;
+  padding: 4px 8px; font: 12px Consolas, "Cascadia Mono", "Lucida Console", Menlo, monospace; line-height: normal; white-space: pre-wrap;
+  background: linear-gradient(color-mix(in srgb, var(--inner) 100%, #000 8%), var(--inner) 4px) var(--inner);
+  box-shadow: inset 0 0 0 1px var(--base-m1); outline: none; caret-color: transparent; overflow-y: auto; overflow-x: hidden;
+  user-select: text; -webkit-user-select: text; cursor: text !important; }
+.fx-textarea:focus { border-color: #039ED3; box-shadow: inset 0 0 0 1px var(--inner), 0 0 0 1.4px #039ED322; }
+.fx-textarea::selection { background: #0096C9; color: #fff; }
+
+/* Tooltip */
+.fx-tooltip { position: absolute; z-index: 100000; pointer-events: none; transform: scale(var(--k, 1)); transform-origin: 0 0; white-space: pre;
+  background: rgba(30,30,30,.8); color: #fff; border-radius: 6px; padding: 8px 9px; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  line-height: normal; box-shadow: 0 3px 10px rgba(0,0,0,.5); }
+
+/* ---- game screens ---- */
+.title { white-space: nowrap; }
+.board { position: absolute; left: 0; top: 0; width: 800px; height: 800px; transform-origin: 50% 50%; }
+.grid { position: absolute; left: -10px; top: -10px; width: 820px; height: 820px; }
+.cell { position: absolute; width: 82px; height: 82px; display: grid; contain: layout paint; }
+.cell-bg { width: 82px; height: 82px; border: 2px solid #2c3e50; border-radius: 8.5px; }
+.cell > .fx-hbox { gap: 5px; }
+.overlay { position: absolute; left: 0; top: 0; width: 800px; height: 800px; pointer-events: none; }
+.overlay > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.ghost { position: absolute; left: 0; top: 0; }
+.center-wrapper { position: relative; min-width: 0; min-height: 0; }
+.panel { width: 250px; align-self: stretch; }
+.panel > .monster-card, .panel > .fx-scroll { align-self: stretch; }
+.monster-card { flex-shrink: 0; background: #fff; border: 1px solid #bdc3c7; border-radius: 8px; padding: 10px; box-shadow: 0 2px 5px rgba(0,0,0,.1); }
+.shadowed { filter: drop-shadow(0 3px 8px rgba(0,0,0,.4)); }
+.badge { flex-shrink: 0; }
+.badge > .circle { width: 28px; height: 28px; border-radius: 50%; }
+.bottom-panel { background: #ecf0f1; border-top: 2px solid #bdc3c7; padding: 15px; align-items: stretch; justify-content: center; }
+.no-shrink { flex-shrink: 0; }
+.card-viewer { width: 200px; flex-shrink: 0; padding: 12px; background: #fff; position: relative; }
+.card-viewer::before { content: ""; position: absolute; inset: 0; border: 2px solid #e74c3c; border-radius: 5px; pointer-events: none; }
+.deck { position: absolute; }
+.alert > .bp-top { justify-self: start; }
+.instructions .fx-label.wrap { max-width: 100%; }
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="Site"><a href="/projects/doordash/">← Back to DooRDasH</a></nav>
+<div id="desktop"><div class="boot" id="boot">Loading DooRDasH…</div><p class="hint">Turn your phone sideways for a bigger board.</p></div>
+<noscript><p style="color:#ddd;font:15px system-ui;padding:24px">DooRDasH needs JavaScript to run in the browser.</p></noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>
