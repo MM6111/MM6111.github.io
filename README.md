@@ -6,6 +6,7 @@ Plain HTML, CSS and a little JavaScript, served by GitHub Pages from `main`. No 
 
 - `index.html` is the home page. `assets/site.js` reads public data from the GitHub API to show when each project was last updated and to list repositories.
 - `projects/` holds a page per project. `projects/restaurant-planner/demo/` is the interactive Prolog demo from [restaurant-planning-system](https://github.com/MM6111/restaurant-planning-system).
+- `projects/magym-logistics/live/` shows the live [magym-logistics](https://github.com/MM6111/magym-logistics) web app, which runs on a Hugging Face Space and follows that repository by itself. `tools/magym-live/` is what the Space runs; `.github/workflows/magym-live.yml` checks it and publishes it when it changes (it needs the `HF_TOKEN` secret). See the README there.
 - `projects/doordash/play/` is the browser version of [doordash-board-game](https://github.com/MM6111/doordash-board-game). `tools/doordash-play/` rebuilds its data and images from the game repository and checks its engine against the Java one; see the README there.
 - `cv/` holds the CV linked from the site. Replace the PDF with a new one under the same name to update it.
 

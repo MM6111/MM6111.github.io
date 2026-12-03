@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGYM Logistics - Live app</title>
+<meta name="description" content="Use MAGYM Logistics, the CSEN 501 delivery platform from GUC, live in your browser: the team's Flask app on its SQL Server database.">
+<link rel="canonical" href="https://mm6111.github.io/projects/magym-logistics/live/">
+<meta name="theme-color" content="#1e1e1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B2545'/%3E%3Cpath d='M8 23V10l8 8 8-8v13' fill='none' stroke='%23FFB703' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://__HF_HOST__">
+<script>
+// The app runs on a Hugging Face Space and follows the project's GitHub repository by itself.
+var APP = 'https://__HF_HOST__/';
+// shortcut: WebKit (Safari, and every browser on iPhone and iPad) keeps no cookies for a framed
+// site from another domain, so sign-in would not stick in the frame; open the app itself there.
+// Drop this once WebKit keeps partitioned cookies.
+var ua = navigator.userAgent;
+if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    || (/Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\/|Firefox\//.test(ua))) location.replace(APP);
+</script>
+<style>
+html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; -webkit-text-size-adjust: 100%; }
+.topbar { position: fixed; left: 0; right: 0; top: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 14px; font: 13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.topbar a { color: #c8c8c8; text-decoration: none; }
+.topbar a:hover, .topbar a:focus-visible { color: #fff; text-decoration: underline; }
+iframe { position: fixed; top: 32px; left: 0; width: 100%; height: calc(100% - 32px); border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="Site"><a href="/projects/magym-logistics/">← Back to MAGYM Logistics</a><a href="https://__HF_HOST__/" target="_top">Open on its own ↗</a></nav>
+<iframe src="https://__HF_HOST__/" title="MAGYM Logistics web app" allow="clipboard-write"></iframe>
+</body>
+</html>
