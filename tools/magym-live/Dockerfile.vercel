@@ -4,8 +4,7 @@
 FROM mcr.microsoft.com/mssql/server:2022-latest
 
 USER root
-# leave room for the web app next to SQL Server in 2 GB
-ENV ACCEPT_EULA=Y MSSQL_PID=Express MSSQL_MEMORY_LIMIT_MB=1024 DEBIAN_FRONTEND=noninteractive
+ENV ACCEPT_EULA=Y MSSQL_PID=Express DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates curl gnupg unixodbc \
  && (dpkg -s msodbcsql18 >/dev/null 2>&1 || ( \
@@ -24,6 +23,8 @@ RUN uv venv /opt/venv --python 3.12 \
 
 RUN (id -u 1000 >/dev/null 2>&1 || useradd -m -u 1000 user) \
  && mkdir -p /data /opt/live /home/user /tmp/uv-cache \
+ # SQL Server takes 80% of memory by default; leave room for the web app in 2 GB
+ && printf '[memory]\nmemorylimitmb = 900\n' > /var/opt/mssql/mssql.conf \
  && /opt/venv/bin/python -c "import secrets; print('Aa1!' + secrets.token_urlsafe(24))" > /opt/live/sa_password \
  && chown -R 1000:0 /data /opt/live /home/user /var/opt/mssql /opt/venv /tmp/uv-cache
 
