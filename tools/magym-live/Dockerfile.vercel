@@ -5,7 +5,7 @@ FROM mcr.microsoft.com/mssql/server:2022-latest
 
 USER root
 # leave room for the web app next to SQL Server in 2 GB
-ENV ACCEPT_EULA=Y MSSQL_PID=Express MSSQL_MEMORY_LIMIT_MB=1280 DEBIAN_FRONTEND=noninteractive
+ENV ACCEPT_EULA=Y MSSQL_PID=Express MSSQL_MEMORY_LIMIT_MB=1024 DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates curl gnupg unixodbc \
  && (dpkg -s msodbcsql18 >/dev/null 2>&1 || ( \

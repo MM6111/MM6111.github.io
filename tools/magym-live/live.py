@@ -70,11 +70,16 @@ def start_sql_server():
         if proc.poll() is not None:
             sys.exit(f'SQL Server stopped with code {proc.returncode}')
         try:
-            connect().close()
-            log('SQL Server is up')
-            return proc
+            conn = connect()
         except pyodbc.Error:
             time.sleep(1)
+            continue
+        # The data is small; capping the buffer pool keeps SQL Server and the web app inside 2 GB.
+        run_batch(conn, "EXEC sp_configure 'show advanced options', 1; RECONFIGURE; "
+                        "EXEC sp_configure 'max server memory (MB)', 384; RECONFIGURE;")
+        conn.close()
+        log('SQL Server is up')
+        return proc
     sys.exit('SQL Server did not start in 3 minutes')
 
 
