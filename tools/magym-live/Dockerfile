@@ -1,5 +1,5 @@
 # MAGYM Logistics, live for the portfolio: SQL Server Express and the project's Flask app
-# in one container. Hugging Face Spaces runs it as user 1000 and sends traffic to port 7860.
+# in one container, run as user 1000 with traffic on port 7860 (Azure Container Apps).
 FROM mcr.microsoft.com/mssql/server:2022-latest
 
 USER root

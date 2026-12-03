@@ -1,9 +1,9 @@
 name: MAGYM live app
 
-# Checks tools/magym-live/ and publishes it to the Hugging Face Space behind
-# /projects/magym-logistics/live/. The Space follows new MAGYM commits by itself;
-# this runs only when tools/magym-live/ changes. Twice a day it also opens the app,
-# because a free Space falls asleep after 48 hours without a visit.
+# Checks tools/magym-live/ and publishes it as the container image
+# ghcr.io/mm6111/magym-live, which runs on Azure Container Apps behind
+# /projects/magym-logistics/live/. The running app follows new MAGYM commits by
+# itself; this runs only when tools/magym-live/ changes.
 on:
   push:
     paths: ['tools/magym-live/**', '.github/workflows/magym-live.yml']
@@ -15,18 +15,7 @@ permissions:
 concurrency: magym-live
 
 jobs:
-  keep-awake:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Open the app
-        run: |
-          app=$(sed -n "s/^var APP = '\(.*\)';$/\1/p" projects/magym-logistics/live/index.html)
-          curl -fsS -o /dev/null --retry 5 --retry-delay 30 --retry-all-errors --max-time 120 "$app"
-
   check:
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -40,7 +29,7 @@ jobs:
           docker build --build-arg BAKE_SHA="$(git -C /tmp/src rev-parse FETCH_HEAD~1)" \
             --build-arg CACHE_BUST="${{ github.run_id }}" -t live tools/magym-live
 
-      - name: Start as user 1000, like Hugging Face
+      - name: Start as user 1000, as Azure will
         run: docker run -d --name live --user 1000 -p 7860:7860 -e POLL_SECONDS=5 live
 
       - name: Check every page, the update and the speed
@@ -50,35 +39,20 @@ jobs:
         if: always()
         run: docker logs live 2>&1 | grep -v '"GET \|"POST ' | tail -100
 
-  deploy:
+  publish:
     needs: check
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v5
 
-      - name: Publish to Hugging Face
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Build with the newest MAGYM commit and push to GitHub Packages
         run: |
-          if [ -z "$HF_TOKEN" ]; then
-            echo "::error::Add a repository secret named HF_TOKEN (a Hugging Face token with write access), then run this workflow again."
-            exit 1
-          fi
-          pip install --quiet huggingface_hub
-          python3 - <<'EOF'
-          import os, sys
-          from huggingface_hub import HfApi
-          try:
-              api = HfApi(token=os.environ['HF_TOKEN'])
-              repo = api.whoami()['name'] + '/magym-logistics'
-              api.create_repo(repo, repo_type='space', space_sdk='docker', exist_ok=True)
-              api.upload_folder(repo_id=repo, repo_type='space', folder_path='tools/magym-live',
-                                ignore_patterns=['check.py', '__pycache__/*'],
-                                commit_message='Deploy ' + os.environ['GITHUB_SHA'][:7])
-          except Exception as e:  # show the reason on the run page, not only in the log
-              print(f'::error::Publishing to Hugging Face failed: {type(e).__name__}: {e}'.replace('\n', ' '))
-              sys.exit(1)
-          host = repo.lower().replace('/', '-').replace('_', '-').replace('.', '-') + '.hf.space'
-          print(f'::notice::Published https://huggingface.co/spaces/{repo} (app: https://{host})')
-          EOF
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build --build-arg CACHE_BUST="${{ github.run_id }}" \
+            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
+            -t ghcr.io/mm6111/magym-live:latest tools/magym-live
+          docker push ghcr.io/mm6111/magym-live:latest
