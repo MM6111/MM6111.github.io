@@ -1,9 +1,9 @@
 """Checks a running live container (http://localhost:7860) before it is published.
 
-1. Every role signs in with a seed account and opens every page it can reach by links;
-   no page may fail with a server error.
-2. The container was built one commit behind main: it must move to main by itself while
+1. The container was built one commit behind main: it must move to main by itself while
    the site keeps answering every request.
+2. Every role signs in with a seed account and opens every page it can reach by links;
+   no page may fail with a server error.
 3. Prints how fast the landing page answers.
 
     python check.py <sha of main>
@@ -127,9 +127,8 @@ def check_speed():
 
 
 wait_up()
-check_pages()
 check_update(sys.argv[1])
-check_pages()  # the updated version too
+check_pages()
 check_speed()
 for p in problems[:20]:
     print(f'::error::{p}')
