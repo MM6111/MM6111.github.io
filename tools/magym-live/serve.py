@@ -2,7 +2,7 @@
 
 Three things differ from running the project on a laptop, all without touching its files:
 - the connection string: config.py uses Windows sign-in (Trusted_Connection), which Linux has
-  no account for, so it signs in to the local SQL Server with a password instead; and
+  no account for, so it signs in to the local SQL Server with a password instead;
 - cookies: the portfolio shows the app inside a frame on another site, where browsers only
   keep cookies marked SameSite=None; Secure (and Partitioned for browsers that block
   third-party cookies), so the sign-in session and language choice stay remembered there; and

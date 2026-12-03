@@ -297,5 +297,6 @@ def main():
                 failed[sha] = time.time()
         time.sleep(POLL)
 
+
 if __name__ == '__main__':
     main()
