@@ -1,6 +1,6 @@
 // A small stand-in for the parts of JavaFX the game uses: nodes with translate,
 // scale and opacity, the Modena look, transitions with JavaFX timing and
-// interpolators, windows (stages), tooltips and audio. Each piece copies the
+// interpolators, windows (stages) and tooltips. Each piece copies the
 // JavaFX behaviour the game relies on; nothing here is game logic.
 
 // ---------- Modena colours (javafx Utils.deriveColor / ladder, ported) ----------
@@ -274,6 +274,8 @@ export class SequentialTransition extends Animation {
 	stop() { if (this.status === 'RUNNING') { this.status = 'STOPPED'; this.children[this.index]?.stop(); } }
 }
 
+export class IllegalArgumentException extends Error {}
+
 // ---------- windows (Stage + Scene) ----------
 const desktop = () => document.getElementById('desktop');
 let zTop = 10;
@@ -314,6 +316,7 @@ export class Stage {
 			this.toFront();
 		} else this.#layout();
 		activeStage = this;
+		for (const l of this.scene.node.querySelectorAll('.fx-label:not(.wrap)')) ellipsize(l);
 		this.scene.focusInitial();
 	}
 	showAndWait() { this.show(); }
@@ -355,8 +358,26 @@ export const TITLE_H = 30;
 let activeStage = null;
 addEventListener('keydown', (e) => {
 	const s = activeStage?.scene;
-	if (s && activeStage.win.isConnected) for (const f of s.keyFilters) f(e);
+	if (!s || !activeStage.win.isConnected) return;
+	for (const f of s.keyFilters) f(e);
+	if (e.defaultPrevented) return;
+	const t = document.activeElement;
+	if (e.key === 'Enter' && t?.classList.contains('fx-button') && IS_MAC) { e.preventDefault(); return; }
+	const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+	if (!dir || !t?.classList.contains('fx-button') || !s.node.contains(t)) return;
+	const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+	let best = null, bestScore = Infinity;
+	for (const c of s.node.querySelectorAll('.fx-button:not(:disabled), .fx-textarea, .fx-scroll')) {
+		if (c === t) continue;
+		const q = c.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy;
+		const along = dx * dir[0] + dy * dir[1], across = Math.abs(dx * dir[1] - dy * dir[0]);
+		if (along <= 0) continue;
+		const score = along + 2 * across;
+		if (score < bestScore) { bestScore = score; best = c; }
+	}
+	if (best) { e.preventDefault(); best.focus({ preventScroll: true }); }
 });
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform || '');
 let mainStage = null;
 export const setMainStage = (s) => { mainStage = s; };
 // Scale for the whole desktop: the main window at its scene size, fitted to the viewport.
@@ -377,6 +398,9 @@ export function fitDesktop() {
 export class Scene {
 	// width/height omitted: the scene sizes itself to its root's preferred size.
 	constructor(root, width, height, { fill = '#ffffff', rootStyle = true } = {}) {
+		// JavaFX refuses a root that still has a parent in another scene (Scene.setRoot)
+		if (root.parentNode && root.closest('.fx-scene'))
+			throw new IllegalArgumentException(root.className + ' is already inside a scene-graph and cannot be set as root');
 		this.root = root;
 		this.width = width; this.height = height;
 		this.node = el('div', 'fx-scene');
@@ -387,6 +411,7 @@ export class Scene {
 		this.keyFilters = [];
 		this.node.tabIndex = -1;
 		this.initialFocus = null;
+		this.node.addEventListener('contextmenu', (e) => { if (!e.target.closest('textarea')) e.preventDefault(); });
 	}
 	// The first focusable control gets focus when a scene is shown, as in JavaFX.
 	focusInitial() {
@@ -412,50 +437,41 @@ export class ImageCursor {
 	constructor(image) { this.css = `url("${image.src}") 0 0, default`; }
 }
 
+// Labeled.textOverrun ELLIPSIS (Utils.computeClippedText): longest prefix that fits, then "...".
+const measure = document.createElement('canvas').getContext('2d');
+export function ellipsize(l) {
+	if (l.textContent !== l._shown) l._full = l.textContent; // the game set new text since
+	l.textContent = l._shown = l._full;
+	if (l.scrollWidth <= l.clientWidth + 1) return; // 1px: integer rounding of fractional widths
+	const cs = getComputedStyle(l);
+	measure.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+	const avail = l.clientWidth - measure.measureText('...').width;
+	let n = 0;
+	while (n < l._full.length && measure.measureText(l._full.slice(0, n + 1)).width <= avail) n++;
+	l.textContent = l._shown = avail < 0 ? '' : l._full.slice(0, n) + '...';
+}
+
 // ---------- tooltip (JavaFX defaults: 1 s delay, 5 s visible, follows the mouse in) ----------
 let tipEl = null;
 export function installTooltip(node, text, style) {
 	let timer = 0, hideTimer = 0, x = 0, y = 0;
 	const hide = () => { clearTimeout(timer); clearTimeout(hideTimer); tipEl?.remove(); };
+	const hideLater = () => { clearTimeout(timer); clearTimeout(hideTimer); hideTimer = setTimeout(hide, 200); };
 	node.addEventListener('mouseenter', (e) => {
 		x = e.clientX; y = e.clientY;
-		clearTimeout(timer);
+		clearTimeout(timer); clearTimeout(hideTimer);
 		timer = setTimeout(() => {
 			tipEl ??= el('div', 'fx-tooltip');
 			tipEl.textContent = text;
 			tipEl.style.cssText = style || '';
-			tipEl.style.left = x + 'px';
-			tipEl.style.top = (y + 20 * currentScale) + 'px';
+			const d = desktop().getBoundingClientRect();
+			tipEl.style.left = (x - d.left + 10 * currentScale) + 'px';
+			tipEl.style.top = (y - d.top + 7 * currentScale) + 'px';
 			desktop().append(tipEl);
 			hideTimer = setTimeout(hide, 5000);
 		}, 1000);
 	});
 	node.addEventListener('mousemove', (e) => { x = e.clientX; y = e.clientY; });
-	node.addEventListener('mouseleave', hide);
+	node.addEventListener('mouseleave', hideLater);
 	node.addEventListener('pointerdown', hide);
-}
-
-// ---------- Media + MediaPlayer ----------
-export class MediaPlayer {
-	constructor(src) {
-		this.audio = new Audio();
-		this.audio.preload = 'auto';
-		this.audio.src = src;
-		this.wanted = false;
-		// Browsers may refuse sound before the first click or key press; start then.
-		this.unlock = () => { if (this.wanted && this.audio.paused) this.#start(); };
-		addEventListener('pointerdown', this.unlock, true);
-		addEventListener('keydown', this.unlock, true);
-	}
-	setCycleCount() { this.audio.loop = true; }
-	#start() { const p = this.audio.play(); if (p) p.catch(() => {}); }
-	play() { this.wanted = true; this.#start(); }
-	stop() {
-		this.wanted = false;
-		this.audio.pause();
-		try { this.audio.currentTime = 0; } catch {}
-		removeEventListener('pointerdown', this.unlock, true);
-		removeEventListener('keydown', this.unlock, true);
-	}
-	setMute(m) { this.audio.muted = m; }
 }

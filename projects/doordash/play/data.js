@@ -140,11 +140,6 @@ export const RESOURCES = {
 "w": 1024,
 "h": 677
 },
-"/resources/mute-icon.png": {
-"src": "assets/mute-icon.webp",
-"w": 512,
-"h": 512
-},
 "/resources/transport/belt.png": {
 "src": "assets/transport/belt.webp",
 "w": 525,
@@ -154,13 +149,5 @@ export const RESOURCES = {
 "src": "assets/transport/sock.webp",
 "w": 1200,
 "h": 1200
-},
-"/resources/unmute-icon.png": {
-"src": "assets/unmute-icon.webp",
-"w": 512,
-"h": 512
-},
-"/resources/audio/monsters-inc-theme.mp3": {
-"src": "assets/audio/monsters-inc-theme.mp3"
 }
 };

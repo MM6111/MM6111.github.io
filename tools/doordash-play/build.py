@@ -4,9 +4,10 @@
 
 Copies the three CSV files verbatim into data.js, and re-encodes every image in
 src/resources as WebP at no more than three times the largest size the game ever
-draws it (sharp on high-DPI screens, a fraction of the download). The music is
-copied as is. Natural image sizes are recorded so layout matches JavaFX's
-ImageView sizing before images arrive.
+draws it (sharp on high-DPI screens, a fraction of the download). The music and
+the mute button's icons are left out: the browser version has no music, on
+request. Natural image sizes are recorded so layout matches JavaFX's ImageView
+sizing before images arrive.
 """
 import json
 import pathlib
@@ -24,7 +25,7 @@ assets.mkdir(parents=True)
 # Largest on-screen size (scene pixels) of each image in GameView, times three.
 MAX_EDGE = {
     "Welcome-Screen.jpeg": 2000, "cursor-icon.png": 32,
-    "mute-icon.png": 96, "unmute-icon.png": 96, "card.png": 180,
+    "card.png": 180,
     "cards/card.png": 180, "cards/card-back.png": 660,
     "door/": 240, "monsters/": 360, "transport/": 180, "icons/": 64,
     "cards/": 600,
@@ -42,6 +43,8 @@ for path in sorted(res.rglob("*")):
     if path.suffix.lower() not in (".png", ".jpeg", ".jpg"):
         continue
     rel = path.relative_to(res).as_posix()
+    if rel in ("mute-icon.png", "unmute-icon.png"):
+        continue
     im = Image.open(path)
     w, h = im.size
     im = im.convert("RGBA")
@@ -60,10 +63,6 @@ for path in sorted(res.rglob("*")):
         else:
             im.save(target, "WEBP", quality=88, method=6)
     manifest["/resources/" + rel] = {"src": "assets/" + target.relative_to(assets).as_posix(), "w": w, "h": h}
-
-(assets / "audio").mkdir()
-shutil.copy(res / "audio/monsters-inc-theme.mp3", assets / "audio/monsters-inc-theme.mp3")
-manifest["/resources/audio/monsters-inc-theme.mp3"] = {"src": "assets/audio/monsters-inc-theme.mp3"}
 
 csv = {name: (src / name).read_text(encoding="utf-8") for name in ("cards.csv", "cells.csv", "monsters.csv")}
 (out / "data.js").write_text(

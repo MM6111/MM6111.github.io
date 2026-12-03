@@ -6,7 +6,7 @@ import { CSV, RESOURCES } from './data.js';
 import {
 	el, ImageView, fitSize, setProp, Interpolator, ScaleTransition, TranslateTransition, FadeTransition,
 	PauseTransition, PathTransition, SequentialTransition, Stage, Scene, ImageCursor, installTooltip,
-	MediaPlayer, modenaBase, modenaRoot, accentBar, setMainStage, fitDesktop,
+	modenaBase, modenaRoot, accentBar, setMainStage, fitDesktop, IllegalArgumentException,
 } from './fx.js';
 
 const { Game, Board, Role, Constants, CardCell, ContaminationSock, ConveyorBelt, DoorCell, MonsterCell, Cell,
@@ -29,7 +29,11 @@ function button(text, { base, style } = {}) {
 		b.style.setProperty('--flat-shadow', sh);
 	}
 	b.setOnAction = (f) => { b._onAction = f; };
-	b.addEventListener('click', (e) => b._onAction?.(e));
+	// An exception in a JavaFX handler is printed to the terminal and the app carries on; the
+	// one the game hits (Return to Main Menu, see declareWinner) is handled the same way, silently.
+	b.addEventListener('click', (e) => {
+		try { b._onAction?.(e); } catch (err) { if (!(err instanceof IllegalArgumentException)) throw err; }
+	});
 	b.setGraphic = (g) => b.replaceChildren(g);
 	b.setText = (t) => b.replaceChildren(el('span', 'fx-button-text', t));
 	b.setDisable = (d) => { b.disabled = d; };
@@ -120,15 +124,7 @@ class GameView {
 			setProp(bgImageView.node, 'ty', shiftY);
 		});
 
-		this.muteButton = button('', { style: 'background-color:white;' });
-		const muteIcon = new ImageView(this.getCachedImage('/resources/mute-icon.png'));
-		muteIcon.setFitWidth(30);
-		muteIcon.setFitHeight(30);
-		this.muteButton.setGraphic(muteIcon.node);
-		this.muteButton.setAttribute('aria-label', 'Mute');
-		this.addHoverAnimation(this.muteButton);
-		this.muteButton.classList.add('top-right');
-		this.muteButton.style.margin = '20px';
+		// The music and its mute button are left out of the browser version on request.
 
 		const allButtons = vbox(30, 'center');
 		const scarerAndLaugherButtons = hbox(30, 'center');
@@ -144,7 +140,7 @@ class GameView {
 		allButtons.classList.add('bp-center-area');
 		this.mainMenuLayout.append(this.gameTitle, allButtons);
 
-		rootPane.append(bgImageView.node, this.mainMenuLayout, this.muteButton);
+		rootPane.append(bgImageView.node, this.mainMenuLayout);
 		return rootPane;
 	}
 
@@ -163,13 +159,6 @@ class GameView {
 			scaleOut.playFromStart();
 			btn.classList.remove('glow');
 		});
-	}
-
-	changeMuteButtonIcon(path) {
-		const muteIcon = new ImageView(this.getCachedImage(path));
-		muteIcon.setFitWidth(30);
-		muteIcon.setFitHeight(30);
-		this.muteButton.setGraphic(muteIcon.node);
 	}
 
 	getCachedImage(path) {
@@ -737,7 +726,6 @@ class GameView {
 	getDiceLabel() { return this.diceRollLabel; }
 	getBackButton() { return this.backButton; }
 	getMainMenuLayout() { return this.mainMenuLayout; }
-	getMuteButton() { return this.muteButton; }
 	getImageCursor() { return this.imageCursor; }
 	getGameWindow() { return this.gameWindow; }
 	getHeaderLabel() { return this.headerLabel; }
@@ -789,30 +777,16 @@ class GameController {
 		this.gameView = new GameView();
 		const root = this.gameView.placeUIComponents();
 
-		const audioPath = RESOURCES['/resources/audio/monsters-inc-theme.mp3'].src;
-		const startAudio = new MediaPlayer(audioPath);
-		startAudio.setCycleCount();
-		startAudio.play();
-
 		this.gameView.getScarerButton().setOnAction(() => {
-			startAudio.stop();
 			this.game = new Game(Role.SCARER);
 			this.startTheGame(primaryStage);
 		});
 		this.gameView.getLaugherButton().setOnAction(() => {
-			startAudio.stop();
 			this.game = new Game(Role.LAUGHER);
 			this.startTheGame(primaryStage);
 		});
 		this.gameView.getInstructionsButton().setOnAction(() => this.showInstructions());
 
-		const isMuted = [false];
-		this.gameView.getMuteButton().setOnAction(() => {
-			isMuted[0] = !isMuted[0];
-			startAudio.setMute(isMuted[0]);
-			if (isMuted[0]) this.gameView.changeMuteButtonIcon('/resources/unmute-icon.png');
-			else this.gameView.changeMuteButtonIcon('/resources/mute-icon.png');
-		});
 
 		const scene = new Scene(root, 1000, 600);
 		scene.setCursor(this.gameView.getImageCursor());
@@ -959,6 +933,8 @@ class GameController {
 		const loser = (game.getPlayer().getName() === winner.getName()) ? game.getOpponent() : game.getPlayer();
 		const root = gameView.createVictoryScreen(winner, loser);
 		gameView.getBackButton().setOnAction(() => {
+			// In the JavaFX game this line throws: the menu layout is still inside the first
+			// scene's root, so the button does nothing. Scene reproduces that check.
 			const scene = new Scene(gameView.getMainMenuLayout(), 1000, 600);
 			primaryStage.setScene(scene);
 			primaryStage.setTitle('DooRDasH - Start Clocking In');
@@ -1053,11 +1029,11 @@ addEventListener('resize', fitDesktop);
 // JavaFX loads Image objects before the window opens; wait for the menu's images the same way,
 // then warm up every other image so the board and cards never pop in.
 const load = (src) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = () => (i.decode ? i.decode().catch(() => {}).then(done) : done()); i.src = src; });
-const menu = ['/resources/Welcome-Screen.jpeg', '/resources/mute-icon.png', '/resources/cursor-icon.png'].map(p => RESOURCES[p].src);
+const menu = ['/resources/Welcome-Screen.jpeg', '/resources/cursor-icon.png'].map(p => RESOURCES[p].src);
 Promise.race([Promise.all(menu.map(load)), new Promise(r => setTimeout(r, 4000))]).then(() => {
 	document.getElementById('boot').hidden = true;
 	new GameController().start(stage);
-	const rest = Object.values(RESOURCES).map(r => r.src).filter(s => !s.endsWith('.mp3') && !menu.includes(s));
+	const rest = Object.values(RESOURCES).map(r => r.src).filter(s => !menu.includes(s));
 	const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
 	idle(() => rest.forEach(load));
 });
