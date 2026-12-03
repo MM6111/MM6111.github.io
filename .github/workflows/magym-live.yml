@@ -8,8 +8,6 @@ on:
   push:
     paths: ['tools/magym-live/**', '.github/workflows/magym-live.yml']
   workflow_dispatch:
-  schedule:
-    - cron: '23 5,17 * * *'
 
 permissions:
   contents: read
