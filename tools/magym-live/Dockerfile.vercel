@@ -1,9 +1,11 @@
 # MAGYM Logistics, live for the portfolio: SQL Server Express and the project's Flask app
-# in one container, run as user 1000 with traffic on port 7860 (Azure Container Apps).
+# in one container, run as user 1000 with traffic on port 7860. Vercel builds it as a
+# container function (Dockerfile.vercel is this file); its instances have 2 GB of memory.
 FROM mcr.microsoft.com/mssql/server:2022-latest
 
 USER root
-ENV ACCEPT_EULA=Y MSSQL_PID=Express DEBIAN_FRONTEND=noninteractive
+# leave room for the web app next to SQL Server in 2 GB
+ENV ACCEPT_EULA=Y MSSQL_PID=Express MSSQL_MEMORY_LIMIT_MB=1280 DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates curl gnupg unixodbc \
  && (dpkg -s msodbcsql18 >/dev/null 2>&1 || ( \

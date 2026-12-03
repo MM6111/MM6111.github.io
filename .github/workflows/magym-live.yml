@@ -1,9 +1,9 @@
 name: MAGYM live app
 
-# Checks tools/magym-live/ and publishes it as the container image
-# ghcr.io/mm6111/magym-live, which runs on Azure Container Apps behind
-# /projects/magym-logistics/live/. The running app follows new MAGYM commits by
-# itself; this runs only when tools/magym-live/ changes.
+# Checks tools/magym-live/, the container Vercel runs behind
+# /projects/magym-logistics/live/ (Vercel project magym-live, root tools/magym-live).
+# The running app follows new MAGYM commits by itself; this runs only when
+# tools/magym-live/ changes.
 on:
   push:
     paths: ['tools/magym-live/**', '.github/workflows/magym-live.yml']
@@ -27,10 +27,10 @@ jobs:
           git init -q /tmp/src && git -C /tmp/src fetch -q --depth=2 "https://github.com/$repo" main
           echo "MAIN=$(git -C /tmp/src rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
           docker build --build-arg BAKE_SHA="$(git -C /tmp/src rev-parse FETCH_HEAD~1)" \
-            --build-arg CACHE_BUST="${{ github.run_id }}" -t live tools/magym-live
+            --build-arg CACHE_BUST="${{ github.run_id }}" -f tools/magym-live/Dockerfile.vercel -t live tools/magym-live
 
-      - name: Start as user 1000, as Azure will
-        run: docker run -d --name live --user 1000 -p 7860:7860 -e POLL_SECONDS=5 live
+      - name: Start with 2 GB of memory, as on Vercel
+        run: docker run -d --name live --user 1000 --memory 2g -p 7860:7860 -e POLL_SECONDS=5 live
 
       - name: Check every page, the update and the speed
         run: python3 tools/magym-live/check.py "$MAIN"
@@ -38,23 +38,3 @@ jobs:
       - name: Container log
         if: always()
         run: docker logs live 2>&1 | grep -v '"GET \|"POST ' | tail -100
-
-  publish:
-    needs: check
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Build with the newest MAGYM commit and push to GitHub Packages
-        run: |
-          set -o pipefail
-          fail() { echo "::error::$1: $(tail -c 700 /tmp/out | tr '\n' ' ')"; exit 1; }
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin 2>&1 | tee /tmp/out || fail "login"
-          docker build --build-arg CACHE_BUST="${{ github.run_id }}" \
-            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
-            -t ghcr.io/mm6111/magym-live:latest tools/magym-live 2>&1 | tee /tmp/out || fail "build"
-          docker push ghcr.io/mm6111/magym-live:latest 2>&1 | tee /tmp/out || fail "push"
