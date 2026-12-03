@@ -2,11 +2,14 @@ name: MAGYM live app
 
 # Checks tools/magym-live/ and publishes it to the Hugging Face Space behind
 # /projects/magym-logistics/live/. The Space follows new MAGYM commits by itself;
-# this runs only when tools/magym-live/ changes.
+# this runs only when tools/magym-live/ changes. Twice a day it also opens the app,
+# because a free Space falls asleep after 48 hours without a visit.
 on:
   push:
     paths: ['tools/magym-live/**', '.github/workflows/magym-live.yml']
   workflow_dispatch:
+  schedule:
+    - cron: '23 5,17 * * *'
 
 permissions:
   contents: read
@@ -14,7 +17,18 @@ permissions:
 concurrency: magym-live
 
 jobs:
+  keep-awake:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Open the app
+        run: |
+          app=$(sed -n "s/^var APP = '\(.*\)';$/\1/p" projects/magym-logistics/live/index.html)
+          curl -fsS -o /dev/null --retry 5 --retry-delay 30 --retry-all-errors --max-time 120 "$app"
+
   check:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
