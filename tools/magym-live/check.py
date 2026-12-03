@@ -55,7 +55,11 @@ def crawl(op, start, limit=250):
         if path in seen:
             continue
         seen.add(path)
-        status, _, body = get(op, path)
+        try:
+            status, _, body = get(op, path)
+        except OSError as e:
+            problems.append(f'{path}: {e}')
+            continue
         n += 1
         if status >= 500:
             problems.append(f'{status} on {path}')

@@ -37,4 +37,11 @@ jobs:
 
       - name: Container log
         if: always()
-        run: docker logs live 2>&1 | grep -v '"GET \|"POST ' | tail -100
+        run: |
+          docker logs live 2>&1 | grep -v '"GET \|"POST ' | tail -100
+          docker stats --no-stream live || true
+          state=$(docker inspect live --format 'status={{.State.Status}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}')
+          echo "::notice::container $state; memory $(docker stats --no-stream --format '{{.MemUsage}}' live 2>/dev/null)"
+          if [ "${{ job.status }}" != success ]; then
+            echo "::error::$(docker logs live 2>&1 | grep -v '\"GET \|\"POST ' | tail -c 900 | tr '\n' ' ')"
+          fi
