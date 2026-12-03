@@ -51,8 +51,10 @@ jobs:
 
       - name: Build with the newest MAGYM commit and push to GitHub Packages
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          set -o pipefail
+          fail() { echo "::error::$1: $(tail -c 700 /tmp/out | tr '\n' ' ')"; exit 1; }
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin 2>&1 | tee /tmp/out || fail "login"
           docker build --build-arg CACHE_BUST="${{ github.run_id }}" \
             --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
-            -t ghcr.io/mm6111/magym-live:latest tools/magym-live
-          docker push ghcr.io/mm6111/magym-live:latest
+            -t ghcr.io/mm6111/magym-live:latest tools/magym-live 2>&1 | tee /tmp/out || fail "build"
+          docker push ghcr.io/mm6111/magym-live:latest 2>&1 | tee /tmp/out || fail "push"
