@@ -69,14 +69,18 @@ jobs:
           fi
           pip install --quiet huggingface_hub
           python3 - <<'EOF'
-          import os
+          import os, sys
           from huggingface_hub import HfApi
-          api = HfApi(token=os.environ['HF_TOKEN'])
-          repo = api.whoami()['name'] + '/magym-logistics'
-          api.create_repo(repo, repo_type='space', space_sdk='docker', exist_ok=True)
-          api.upload_folder(repo_id=repo, repo_type='space', folder_path='tools/magym-live',
-                            ignore_patterns=['check.py', '__pycache__/*'],
-                            commit_message='Deploy ' + os.environ['GITHUB_SHA'][:7])
+          try:
+              api = HfApi(token=os.environ['HF_TOKEN'])
+              repo = api.whoami()['name'] + '/magym-logistics'
+              api.create_repo(repo, repo_type='space', space_sdk='docker', exist_ok=True)
+              api.upload_folder(repo_id=repo, repo_type='space', folder_path='tools/magym-live',
+                                ignore_patterns=['check.py', '__pycache__/*'],
+                                commit_message='Deploy ' + os.environ['GITHUB_SHA'][:7])
+          except Exception as e:  # show the reason on the run page, not only in the log
+              print(f'::error::Publishing to Hugging Face failed: {type(e).__name__}: {e}'.replace('\n', ' '))
+              sys.exit(1)
           host = repo.lower().replace('/', '-').replace('_', '-').replace('.', '-') + '.hf.space'
           print(f'::notice::Published https://huggingface.co/spaces/{repo} (app: https://{host})')
           EOF
