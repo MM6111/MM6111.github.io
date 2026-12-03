@@ -11,6 +11,16 @@ IMAGE=ghcr.io/mm6111/magym-live:latest
 # Closest to Egypt first. Student subscriptions only allow some regions, so try them in turn.
 REGIONS="uaenorth italynorth francecentral germanywestcentral westeurope northeurope swedencentral eastus"
 
+# Azure pulls the image without signing in, so the package must be public.
+token=$(curl -fsS "https://ghcr.io/token?scope=repository:mm6111/magym-live:pull" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+if ! curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+     -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+     https://ghcr.io/v2/mm6111/magym-live/manifests/latest; then
+  echo "The image is not public yet. Open https://github.com/users/MM6111/packages/container/package/magym-live,"
+  echo "then Package settings > Change visibility > Public, and run this again."
+  exit 1
+fi
+
 echo "Preparing Azure (a minute or two the first time)..."
 az extension add --name containerapp --upgrade --only-show-errors >/dev/null
 az provider register --namespace Microsoft.App --wait
