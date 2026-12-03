@@ -129,6 +129,20 @@ def check_update(main_sha):
     print(f'::notice::update to {main_sha[:7]}: {len(results)} requests during the switch, {len(failures)} failed')
 
 
+def memory(label):
+    """Note the container's memory, so a 2 GB problem shows where it starts."""
+    out = subprocess.run(['docker', 'exec', 'live', 'sh', '-c',
+                          "ps -eo rss,comm --sort=-rss | head -4 | tr '\\n' ' '; "
+                          "grep '^anon ' /sys/fs/cgroup/memory.stat"], capture_output=True, text=True).stdout
+    clerks = subprocess.run(['docker', 'exec', 'live', '/opt/venv/bin/python', '-c',
+                             "import live; c=live.connect(); print(c.execute(\"SELECT (SELECT physical_memory_kb/1024 FROM sys.dm_os_sys_info), "
+                             "(SELECT committed_kb/1024 FROM sys.dm_os_sys_info), (SELECT committed_target_kb/1024 FROM sys.dm_os_sys_info), "
+                             "(SELECT STRING_AGG(type + ':' + CAST(mb AS varchar), ' ') FROM (SELECT TOP 5 type, SUM(pages_kb)/1024 mb "
+                             "FROM sys.dm_os_memory_clerks GROUP BY type ORDER BY 2 DESC) t)\").fetchone())"],
+                            capture_output=True, text=True)
+    print(f'::notice::memory {label}: {out.strip()} | sql (physical, committed, target MB, clerks): {clerks.stdout.strip() or clerks.stderr[-200:]}')
+
+
 def check_speed():
     op = opener()
     times = []
@@ -141,8 +155,11 @@ def check_speed():
 
 
 wait_up()
+memory('after start')
 check_update(sys.argv[1])
+memory('after update')
 check_pages()
+memory('after pages')
 check_speed()
 for p in problems[:20]:
     print(f'::error::{p}')
