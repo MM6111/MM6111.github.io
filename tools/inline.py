@@ -23,7 +23,8 @@ JS = (ROOT / "assets/site.js").read_text(encoding="utf-8").strip()
 STYLE = f'<style data-src="site.css">{CSS}</style>'
 SCRIPT = f'<script data-src="site.js">\n{JS}\n</script>'
 
-pages = [p for p in ROOT.rglob("*.html") if "demo" not in p.parts and "play" not in p.parts]
+# demo/, play/ and live/ are standalone pages with their own styles.
+pages = [p for p in ROOT.rglob("*.html") if not {"demo", "play", "live"} & set(p.parts)]
 for page in pages:
     html = page.read_text(encoding="utf-8")
     new = re.sub(r'<link rel="stylesheet" href="/assets/site\.css[^"]*">|<style data-src="site\.css">.*?</style>',

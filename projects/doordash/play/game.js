@@ -61,8 +61,9 @@ class GameView {
 		this.laugherButton.style.cssText += 'font-size:18px;--text:black;font-weight:bold;';
 		this.instructionsButton.style.cssText += 'font-size:18px;--text:black;font-weight:bold;';
 
-		// -fx-font-family Impact, 60px, #9ACD32 (a Label ignores -fx-stroke)
-		this.gameTitle.style.cssText += "font-family:Impact,'Haettenschweiler','Arial Narrow Bold',sans-serif;font-size:60px;color:#9ACD32;";
+		// -fx-font-family Impact, 60px, #9ACD32 (a Label ignores -fx-stroke). "DooRDasH Title" is Impact where it is
+		// installed and Anton elsewhere, so phones show the whole title instead of a wider fallback cut to "Touch...".
+		this.gameTitle.style.cssText += "font-family:'DooRDasH Title',Impact,'Haettenschweiler','Arial Narrow Bold',sans-serif;font-size:60px;color:#9ACD32;";
 
 		const titleZoomIn = new ScaleTransition(200, this.gameTitle);
 		titleZoomIn.setToX(1.15);
@@ -95,9 +96,10 @@ class GameView {
 		this.mainMenuLayout = el('div', 'fx-borderpane');
 
 		const bgImageView = new ImageView(this.getCachedImage('/resources/Welcome-Screen.jpeg'));
-		bgImageView.node.classList.add('fill', 'layer'); // fitWidth/fitHeight bound to the root pane, ratio not kept
+		bgImageView.node.classList.add('fill', 'layer'); // fitWidth/fitHeight bound to the root pane
 		bgImageView.setPreserveRatio(false);
 		bgImageView.node.style.width = bgImageView.node.style.height = '100%';
+		bgImageView.node.style.objectFit = 'cover'; // JavaFX stretches the 2000x870 picture to the window; crop it instead
 
 		const bgTransition = new FadeTransition(6000, bgImageView.node);
 		bgTransition.setFromValue(0.5);
@@ -1030,7 +1032,9 @@ addEventListener('resize', fitDesktop);
 // then warm up every other image so the board and cards never pop in.
 const load = (src) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = () => (i.decode ? i.decode().catch(() => {}).then(done) : done()); i.src = src; });
 const menu = ['/resources/Welcome-Screen.jpeg', '/resources/cursor-icon.png'].map(p => RESOURCES[p].src);
-Promise.race([Promise.all(menu.map(load)), new Promise(r => setTimeout(r, 4000))]).then(() => {
+// The title is measured for "..." when the window opens, so its font has to be ready first.
+const titleFont = document.fonts ? document.fonts.load('60px "DooRDasH Title"').catch(() => {}) : Promise.resolve();
+Promise.race([Promise.all([...menu.map(load), titleFont]), new Promise(r => setTimeout(r, 4000))]).then(() => {
 	document.getElementById('boot').hidden = true;
 	new GameController().start(stage);
 	const rest = Object.values(RESOURCES).map(r => r.src).filter(s => !menu.includes(s));
