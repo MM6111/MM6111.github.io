@@ -1,0 +1,30 @@
+name: MAGYM screenshot
+
+# Takes a fresh screenshot of the live MAGYM app for the home page's MAGYM tab
+# (tools/magym-shot/shot.py) and commits it. Run it from the Actions tab when the
+# app's look changes.
+on:
+  push:
+    paths: ['tools/magym-shot/**', '.github/workflows/magym-shot.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: magym-shot
+
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install playwright pillow && python -m playwright install --with-deps chromium
+      - run: python tools/magym-shot/shot.py
+      - name: Commit the screenshot if it changed
+        run: |
+          git add assets/img/magym-app.webp assets/img/magym-app-720.webp
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Update the MAGYM app screenshot'
+          git pull -q --rebase && git push -q
