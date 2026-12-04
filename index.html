@@ -99,7 +99,7 @@
       </div>
 
       <div class="tabs" role="tablist" aria-label="Projects">
-        <button class="tab" role="tab" id="tab-magym" aria-controls="panel-magym" aria-selected="true"><span class="tab-name">MAGYM Logistics</span><span class="tab-when">2026, ongoing</span></button>
+        <button class="tab" role="tab" id="tab-magym" aria-controls="panel-magym" aria-selected="true"><span class="tab-name">MAGYM Logistics</span><span class="tab-when">Fall 2026</span></button>
         <button class="tab" role="tab" id="tab-doordash" aria-controls="panel-doordash" aria-selected="false" tabindex="-1"><span class="tab-name">DooRDasH</span><span class="tab-when">Spring 2026</span></button>
         <button class="tab" role="tab" id="tab-restaurant" aria-controls="panel-restaurant" aria-selected="false" tabindex="-1"><span class="tab-name">Restaurant Planning System</span><span class="tab-when">Spring 2026</span></button>
         <button class="tab" role="tab" id="tab-filter" aria-controls="panel-filter" aria-selected="false" tabindex="-1"><span class="tab-name">Active band-pass filter</span><span class="tab-when">May 2026</span></button>
@@ -108,10 +108,10 @@
       <div class="panel" role="tabpanel" id="panel-magym" aria-labelledby="tab-magym" tabindex="0">
         <div class="panel-text">
           <h3>MAGYM Logistics</h3>
-          <p class="meta">Databases I (CSEN 501), German University in Cairo<br>September 2026 to present</p>
+          <p class="meta">German University in Cairo<br>September to December 2026</p>
           <p class="summary">A multi-vendor delivery platform for local restaurants and pharmacies, built from the data model up. One cart can hold items from several shops, and checkout splits it into a suborder for each.</p>
           <p>We designed the enhanced entity-relationship model and turned it into a SQL Server database with T-SQL stored procedures, functions and reporting views, then put a Flask web app on top with separate dashboards for admins, partners, riders and customers.</p>
-          <p><strong>My part:</strong> I took part in designing the EERD (Milestone 1); I was Student 4 of the five-way split in Milestone 2, building the database and tables, zones, business suspension and reinstatement, and the zone and revenue reports; and I built section 3.3 of the web app in Milestone 3, the admin's zones and platform-insights pages.</p>
+          <p>I helped design the EERD. In the database I built the setup and the zone and moderation side: the procedures that create and reset the schema, zones and their delivery fees, suspending a business (which takes its products off sale and cancels and refunds its open suborders) and reinstating it, and the zone and daily revenue reports. In the web app I built the admin's insight pages: the platform health dashboard, zone management and comparison, daily revenue, rider rankings and the market page.</p>
           <dl class="facts-row">
             <div><dt>Tables</dt><dd>25</dd></div>
             <div><dt>Public tests passed</dt><dd>108 / 108</dd></div>
@@ -133,7 +133,7 @@
       <div class="panel" role="tabpanel" id="panel-doordash" aria-labelledby="tab-doordash" tabindex="0" hidden>
         <div class="panel-text">
           <h3>DooRDasH</h3>
-          <p class="meta">CSEN 401, German University in Cairo<br>Spring 2026</p>
+          <p class="meta">German University in Cairo<br>Spring 2026</p>
           <p class="summary">A two-player board game in Java, adapted from Snakes and Ladders, with a complete JavaFX interface.</p>
           <p>We modelled monsters, cards and board cells as class hierarchies, so the board calls one method and each cell decides its own effect. The engine has no JavaFX dependency, which kept every rule testable, and the interface adds animated moves, power-ups and a live action log.</p>
           <dl class="facts-row">
@@ -157,7 +157,7 @@
       <div class="panel" role="tabpanel" id="panel-restaurant" aria-labelledby="tab-restaurant" tabindex="0" hidden>
         <div class="panel-text">
           <h3>Restaurant Planning System</h3>
-          <p class="meta">Concepts of Programming Languages (CSEN 403), German University in Cairo<br>Spring 2026</p>
+          <p class="meta">German University in Cairo<br>Spring 2026</p>
           <p class="summary">One restaurant, solved in two paradigms: logic programming for reservations and functional programming for supplies.</p>
           <p>Our Prolog scheduler seats every group so no table is too small or double-booked and occupied tables never outnumber the staff on shift. Our Haskell planner flattens nested recipes, works back from supplier lead times to order dates, and totals expenses with recursive data types.</p>
           <dl class="facts-row">
@@ -195,7 +195,7 @@ schedule_all_reservations(Days, Schedule) :-
       <div class="panel" role="tabpanel" id="panel-filter" aria-labelledby="tab-filter" tabindex="0" hidden>
         <div class="panel-text">
           <h3>Active band-pass filter</h3>
-          <p class="meta">Analog electronics lab<br>May 2026</p>
+          <p class="meta">Lab project<br>May 2026</p>
           <p class="summary">An active band-pass filter around a UA741 op-amp, taken from simulation to a working breadboard circuit.</p>
           <p>I sourced the components, simulated the circuit, built it on a breadboard, checked the measured response against the simulation, and documented the results in a lab report.</p>
           <dl class="facts-row">
@@ -262,7 +262,6 @@ schedule_all_reservations(Days, Schedule) :-
               <h3>Education</h3>
               <ul class="plain">
                 <li><strong>B.Sc. Computer Science and Engineering</strong><br>German University in Cairo, Faculty of Media Engineering and Technology<br><span class="note">Third year, semester 5. Mar 2025 to 2029 (expected)</span></li>
-                <li><span class="note">Coursework:</span> Data Structures and Algorithms, Object-Oriented Programming (Java), Databases (SQL), Digital Logic Design (VHDL, Assembly), Functional Programming (Haskell), Logic Programming (Prolog), Electronics and Circuits</li>
               </ul>
               <h3 class="gap">Languages</h3>
               <ul class="plain">

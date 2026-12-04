@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAGYM Logistics | Mohamed Mostafa Hassan</title>
-<meta name="description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Databases I, GUC.">
+<meta name="description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. German University in Cairo.">
 <link rel="canonical" href="https://mm6111.github.io/projects/magym-logistics/">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
 <meta property="og:title" content="MAGYM Logistics">
-<meta property="og:description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. Databases I, GUC.">
+<meta property="og:description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. German University in Cairo.">
 <meta property="og:url" content="https://mm6111.github.io/projects/magym-logistics/">
 <meta property="og:image" content="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=460">
 <meta name="twitter:card" content="summary">
@@ -39,7 +39,7 @@
     <a class="back" href="/#projects">All projects</a>
     <h1>MAGYM Logistics</h1>
     <p class="lede">A delivery platform for local restaurants and pharmacies. One cart can hold items from several shops, and checkout splits it into a suborder for each one.</p>
-    <dl class="facts"><div><dt>When</dt><dd>Sep 2026 to present</dd></div><div><dt>Course</dt><dd>Databases I (CSEN 501), GUC</dd></div><div><dt>Database</dt><dd>25 tables, 8 views</dd></div><div><dt>Tests</dt><dd>108 of 108 public</dd></div></dl>
+    <dl class="facts"><div><dt>When</dt><dd>Sep to Dec 2026</dd></div><div><dt>University</dt><dd>German University in Cairo</dd></div><div><dt>Database</dt><dd>25 tables, 8 views</dd></div><div><dt>Tests</dt><dd>108 of 108 public</dd></div></dl>
     <div class="actions"><a class="btn btn-solid" href="/projects/magym-logistics/live/">Try the live app</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms1/eerd.pdf">EERD (PDF)</a></div>
   </div>
 </section>
@@ -56,8 +56,7 @@
       <p>Zones decide where the platform delivers and what delivery costs. Vouchers give customers discounts. There are four roles (admin, partner, rider and customer) and two kinds of business (restaurant and pharmacy).</p>
 
       <h2>Milestone 1: the design</h2>
-      <p>We modelled the platform as an enhanced entity-relationship diagram, then mapped it to a relational schema of 25 relations.</p>
-      <p><strong>My part:</strong> I took part in designing the EERD.</p>
+      <p>We modelled the platform as an enhanced entity-relationship diagram, then mapped it to a relational schema of 25 relations. I worked on the EERD.</p>
     </div>
     <figure>
       <div class="shot cut"><img src="/assets/img/magym-eerd.webp" srcset="/assets/img/magym-eerd-750.webp 750w, /assets/img/magym-eerd.webp 1500w" sizes="(max-width: 1180px) 92vw, 1084px" loading="lazy" decoding="async" alt="MAGYM Logistics EERD: the user hierarchy (admin, partner, rider, customer), the business hierarchy (restaurant, pharmacy), and carts, orders, suborders, payments, deliveries, feedback, zones and vouchers." width="1500" height="1209"></div>
@@ -66,7 +65,13 @@
     <div class="prose">
       <h2>Milestone 2: the database</h2>
       <p>We turned the schema into a 25-table Microsoft SQL Server database with T-SQL stored procedures, functions and 8 reporting views, covering accounts and administration, the catalogue and checkout, delivery and refunds, and reporting. It passes all 108 public tests.</p>
-      <p><strong>My part:</strong> I was Student 4 in the course's five-student work split, the area of the database, zones and business moderation. I wrote the database creation statement and the procedures that create, drop and clear every table and drop every procedure, function and view; <code>Create_Zone</code> and <code>Update_Zone_Fee</code>; the two hard requirements <code>Suspend_Business</code>, which also takes the business's products off sale and cancels and refunds its suborders that were not picked up yet, and <code>Reinstate_Business</code>; and the reports <code>BusinessesPerZone</code>, <code>ZoneOrderReport</code> and <code>Daily_Revenue_Report</code>.</p>
+      <p>My share was the database's setup and its zone and moderation side:</p>
+      <ul>
+        <li>The database itself, and the procedures that create every table, drop them, drop every procedure, function and view, and clear all the data.</li>
+        <li>Creating delivery zones and changing their fees.</li>
+        <li>Suspending a business, which takes its products off sale and cancels and refunds every suborder that was not picked up yet, and reinstating it.</li>
+        <li>Reports on active businesses per zone, a zone's orders and platform commission over a date range, and one day's revenue by zone and business type.</li>
+      </ul>
 
       <h2>Milestone 3: the web app</h2>
       <p>The third milestone puts a Flask interface on the database, with a dashboard for each role:</p>
@@ -77,15 +82,23 @@
         <li><strong>Customers</strong> browse shops, save favourites and addresses, check out a split cart, and follow their orders.</li>
       </ul>
       <p>The interface works in English and Egyptian Arabic, with right-to-left layout for Arabic.</p>
-      <p><strong>My part:</strong> section 3.3 of the requirements, the admin's zones and platform insights: the platform health dashboard on the admin home page, which warns about orders whose totals do not match; the zones page, where a Super Admin creates zones and changes delivery fees; the comparison of zones over a chosen date range; the revenue of a day; the best and the weakest riders of a period; and the market page with the top-selling products and business ratings.</p>
+      <p>I built the admin's zone and insight pages:</p>
+      <ul>
+        <li>A platform health dashboard on the admin home page that flags any order whose totals do not add up.</li>
+        <li>Zone management, where a super admin creates zones and changes delivery fees.</li>
+        <li>A comparison of zones by businesses, orders, delivery speed and commission over a chosen date range.</li>
+        <li>A daily revenue report: where the day's money came from and what the platform earned.</li>
+        <li>Rider rankings for a period, with the best riders and those falling behind.</li>
+        <li>A market page with the best-selling products and the businesses customers rate highest and lowest.</li>
+      </ul>
       <p><a href="/projects/magym-logistics/live/">The live app</a> is the team's own code on its own database, built from the project's SQL files. It follows the team's repository: a new commit is live about a minute later, and the database starts again from the seed data each time. To look around, sign in with a seed account such as customer <code>ahmed.salem</code> or admin <code>mona.hassan</code>; their passwords are in <a href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms2/official/seed_data.sql">seed_data.sql</a>.</p>
 
       <table>
-        <thead><tr><th>Milestone</th><th>Work</th><th>My part</th><th>Status</th></tr></thead>
+        <thead><tr><th>Milestone</th><th>Work</th><th>My work</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td>1</td><td>EERD and relational schema</td><td>EERD</td><td>Done</td></tr>
-          <tr><td>2</td><td>T-SQL procedures, functions and views</td><td>Student 4: database, zones, business moderation</td><td>Done</td></tr>
-          <tr><td>3</td><td>Flask web interface</td><td>Section 3.3: admin zones and insights</td><td>In progress</td></tr>
+          <tr><td>2</td><td>T-SQL procedures, functions and views</td><td>Database setup, zones, business moderation, reports</td><td>Done</td></tr>
+          <tr><td>3</td><td>Flask web interface</td><td>Admin zone and insight pages</td><td>Done</td></tr>
         </tbody>
       </table>
       <nav class="next" aria-label="More projects"><a href="/projects/restaurant-planner/">Restaurant Planning System</a><a href="/projects/doordash/">DooRDasH</a></nav>
