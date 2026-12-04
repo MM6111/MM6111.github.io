@@ -56,7 +56,7 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
     const repos = (await res.json()).map(r => ({
       name: r.name, url: r.html_url, description: r.description,
-      language: r.language, pushed: r.pushed_at, fork: r.fork
+      language: r.language === 'TSQL' ? 'T-SQL' : r.language, pushed: r.pushed_at, fork: r.fork
     }));
     try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), repos })); } catch {}
     return repos;

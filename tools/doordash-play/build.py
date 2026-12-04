@@ -30,6 +30,8 @@ MAX_EDGE = {
     "door/": 240, "monsters/": 360, "transport/": 180, "icons/": 64,
     "cards/": 600,
 }
+# Smaller extra copies for small screens; game.js picks one when it still covers the window.
+SMALL = {"Welcome-Screen.jpeg": (800, 1280)}
 
 
 def edge_for(rel: str) -> int:
@@ -63,6 +65,10 @@ for path in sorted(res.rglob("*")):
         else:
             im.save(target, "WEBP", quality=88, method=6)
     manifest["/resources/" + rel] = {"src": "assets/" + target.relative_to(assets).as_posix(), "w": w, "h": h}
+    for sw in SMALL.get(rel, ()):
+        small = target.with_name(f"{target.stem}-{sw}.webp")
+        im.resize((sw, round(im.height * sw / im.width)), Image.LANCZOS).convert("RGB").save(small, "WEBP", quality=82, method=6)
+        manifest["/resources/" + rel].setdefault("small", []).append({"src": "assets/" + small.relative_to(assets).as_posix(), "w": sw})
 
 csv = {name: (src / name).read_text(encoding="utf-8") for name in ("cards.csv", "cells.csv", "monsters.csv")}
 (out / "data.js").write_text(

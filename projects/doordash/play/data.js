@@ -8,7 +8,17 @@ export const RESOURCES = {
 "/resources/Welcome-Screen.jpeg": {
 "src": "assets/Welcome-Screen.webp",
 "w": 2000,
-"h": 870
+"h": 870,
+"small": [
+{
+"src": "assets/Welcome-Screen-800.webp",
+"w": 800
+},
+{
+"src": "assets/Welcome-Screen-1280.webp",
+"w": 1280
+}
+]
 },
 "/resources/card.png": {
 "src": "assets/card.webp",

@@ -20,7 +20,7 @@
 <link rel="modulepreload" href="fx.js">
 <link rel="modulepreload" href="engine.js">
 <link rel="modulepreload" href="data.js">
-<link rel="preload" href="assets/Welcome-Screen.webp" as="image" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="assets/Welcome-Screen-800.webp 800w, assets/Welcome-Screen-1280.webp 1280w, assets/Welcome-Screen.webp 2000w" imagesizes="min(144.8vw, 229.9vh, 2317px)" fetchpriority="high">
 <style>
 @font-face { font-family: "DooRDasH Title"; src: local("Impact"), url(fonts/anton-title.woff2) format("woff2"); font-display: block; }
 html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; -webkit-text-size-adjust: 100%; }
@@ -160,7 +160,7 @@ html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; -we
 </head>
 <body>
 <nav class="topbar" aria-label="Site"><a href="/projects/doordash/">← Back to DooRDasH</a></nav>
-<div id="desktop"><div class="boot" id="boot">Loading DooRDasH…</div><p class="hint">Turn your phone sideways for a bigger board.</p></div>
+<main id="desktop"><div class="boot" id="boot">Loading DooRDasH…</div><p class="hint">Turn your phone sideways for a bigger board.</p></main>
 <noscript><p style="color:#ddd;font:15px system-ui;padding:24px">DooRDasH needs JavaScript to run in the browser.</p></noscript>
 <script type="module" src="game.js"></script>
 </body>

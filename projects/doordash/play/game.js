@@ -6,7 +6,7 @@ import { CSV, RESOURCES } from './data.js';
 import {
 	el, ImageView, fitSize, setProp, Interpolator, ScaleTransition, TranslateTransition, FadeTransition,
 	PauseTransition, PathTransition, SequentialTransition, Stage, Scene, ImageCursor, installTooltip,
-	modenaBase, modenaRoot, accentBar, setMainStage, fitDesktop, IllegalArgumentException,
+	modenaBase, modenaRoot, accentBar, setMainStage, fitDesktop, IllegalArgumentException, TITLE_H,
 } from './fx.js';
 
 const { Game, Board, Role, Constants, CardCell, ContaminationSock, ConveyorBelt, DoorCell, MonsterCell, Cell,
@@ -1031,6 +1031,15 @@ addEventListener('resize', fitDesktop);
 // JavaFX loads Image objects before the window opens; wait for the menu's images the same way,
 // then warm up every other image so the board and cards never pop in.
 const load = (src) => new Promise((done) => { const i = new Image(); i.onload = i.onerror = () => (i.decode ? i.decode().catch(() => {}).then(done) : done()); i.src = src; });
+// The start picture covers the 1000x600 menu scene (zoomed 1.05) that fitDesktop scales to the window, so a small
+// screen needs fewer pixels: take the smallest copy that is still sharp. index.html preloads the same copy.
+{
+	const r = RESOURCES['/resources/Welcome-Screen.jpeg'];
+	const k = Math.min(innerWidth / 1000, innerHeight / (600 + TITLE_H), 1.6);
+	const need = 1.05 * Math.max(1000, 600 * r.w / r.h) * k * devicePixelRatio;
+	const copy = (r.small || []).find(s => s.w >= need);
+	if (copy) r.src = copy.src; // shortcut: chosen once at load; a window enlarged later keeps this copy, fine for a menu backdrop
+}
 const menu = ['/resources/Welcome-Screen.jpeg', '/resources/cursor-icon.png'].map(p => RESOURCES[p].src);
 // The title is measured for "..." when the window opens, so its font has to be ready first.
 const titleFont = document.fonts ? document.fonts.load('60px "DooRDasH Title"').catch(() => {}) : Promise.resolve();
