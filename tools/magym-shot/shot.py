@@ -13,10 +13,12 @@ APP = 'https://magym-live.vercel.app/'
 OUT = pathlib.Path(__file__).resolve().parents[2] / 'assets/img'
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    # Without this flag headless Chrome on Linux squeezes the spaces between words.
+    browser = p.chromium.launch(args=['--font-render-hinting=none'])
     # 4:3, the shape of the tab's picture frame. Reduced motion shows the page's settled state.
     page = browser.new_page(viewport={'width': 1440, 'height': 1080}, color_scheme='light',
-                            reduced_motion='reduce', locale='en-US')
+                            reduced_motion='reduce', locale='en-US',
+                            device_scale_factor=2)
     # The app sleeps after 5 idle minutes on Vercel, so the first visit can take a while.
     for attempt in range(3):
         try:
@@ -25,13 +27,14 @@ with sync_playwright() as p:
         except Exception:
             if attempt == 2:
                 raise
+    page.evaluate('document.fonts.ready')
     page.wait_for_timeout(3000)
     assert 'MAGYM' in page.title(), page.title()
     png = page.screenshot()
     browser.close()
 
 img = Image.open(io.BytesIO(png)).convert('RGB')
-assert img.size == (1440, 1080), img.size
-img.save(OUT / 'magym-app.webp', quality=80, method=6)
+assert img.size == (2880, 2160), img.size  # drawn at 2x, then scaled down for sharper text
+img.resize((1440, 1080), Image.LANCZOS).save(OUT / 'magym-app.webp', quality=80, method=6)
 img.resize((720, 540), Image.LANCZOS).save(OUT / 'magym-app-720.webp', quality=82, method=6)
 print('saved', [(f.name, f.stat().st_size) for f in OUT.glob('magym-app*.webp')])
