@@ -1,4 +1,4 @@
-"""Screenshot of the live Mishwar app (formerly MAGYM Logistics) for its tab on the home page.
+"""Screenshot of the live Mishwar app for its tab on the home page.
 
 Saves assets/img/magym-app.webp (1440 x 1080) and magym-app-720.webp (720 x 540).
 Run by .github/workflows/magym-shot.yml; it needs network access to the app.
@@ -28,7 +28,7 @@ with sync_playwright() as p:
             if attempt == 2:
                 raise
     # A cold instance first serves the commit baked into its image, then moves to the newest one
-    # within a minute or two; wait for the current app (named Mishwar since Dec 2026).
+    # within a minute or two; wait for the current app (its title says Mishwar).
     for _ in range(12):
         if 'Mishwar' in page.title():
             break

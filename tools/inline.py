@@ -24,7 +24,9 @@ STYLE = f'<style data-src="site.css">{CSS}</style>'
 SCRIPT = f'<script data-src="site.js">\n{JS}\n</script>'
 
 # demo/, play/ and live/ are standalone pages with their own styles.
-pages = [p for p in ROOT.rglob("*.html") if not {"demo", "play", "live"} & set(p.parts)]
+# Pages that only send visitors to a page's new address are skipped too.
+pages = [p for p in ROOT.rglob("*.html") if not {"demo", "play", "live"} & set(p.parts)
+         and 'http-equiv="refresh"' not in p.read_text(encoding="utf-8")]
 for page in pages:
     html = page.read_text(encoding="utf-8")
     new = re.sub(r'<link rel="stylesheet" href="/assets/site\.css[^"]*">|<style data-src="site\.css">.*?</style>',

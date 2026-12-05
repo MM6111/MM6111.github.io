@@ -1,8 +1,8 @@
-name: MAGYM live app
+name: Mishwar live app
 
 # Checks tools/magym-live/, the container Vercel runs behind
-# /projects/magym-logistics/live/ (Vercel project magym-live, root tools/magym-live).
-# The running app follows new MAGYM commits by itself; this runs only when
+# /projects/mishwar/live/ (Vercel project magym-live, root tools/magym-live).
+# The running app follows new commits of the team repository by itself; this runs only when
 # tools/magym-live/ changes.
 on:
   push:

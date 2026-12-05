@@ -1,6 +1,6 @@
-# Mishwar (formerly MAGYM Logistics), live
+# Mishwar, live
 
-The live copy of the Milestone 3 web app, now called Mishwar, from the team repository, [Adam-Ahmed1/magym-logistics](https://github.com/Adam-Ahmed1/magym-logistics), shown on [mm6111.github.io](https://mm6111.github.io/projects/magym-logistics/live/).
+The live copy of the Milestone 3 web app, Mishwar, from the team repository, [Adam-Ahmed1/magym-logistics](https://github.com/Adam-Ahmed1/magym-logistics), shown on [mm6111.github.io](https://mm6111.github.io/projects/mishwar/live/).
 These files only run the project; they change none of its files. They live in `tools/magym-live/` of the portfolio repository.
 
 - One container on Vercel (free Hobby plan, project `magym-live`): SQL Server Express and the Flask app from `milestones/ms3`, served by gunicorn. `Dockerfile.vercel` builds it. Vercel stops it after 5 minutes without visits; the next visit waits while it starts. The project sets two variables: `PORT=7860` and `SECRET_KEY`, one session key for every instance, so a sign-in survives moving between them.

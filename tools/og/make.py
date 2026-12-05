@@ -6,7 +6,7 @@ OUT = ROOT / 'assets/og'; OUT.mkdir(parents=True, exist_ok=True)
 LOGO = '<path d="M64 200L107 180V287H64Z"/><path d="M123 180H166V287H123Z"/><path d="M181 180H196Q224 180 224 208V287H181Z"/><path d="M251 180H295V287H251Z"/><path d="M310 180H354V287H310Z"/><path d="M368 180H380Q412 180 412 210V264L368 286Z"/>'
 CARDS = {
  'home':  ('', 'Mohamed Mostafa<br>Hassan', 'Computer Science and Engineering student at the German University in Cairo', 'Java · Python · SQL · AI and data science'),
- 'magym': ('Project · formerly MAGYM Logistics', 'Mishwar', 'A multi-vendor delivery platform: one basket, a part and a rider for each shop', 'SQL Server · T-SQL · Python · Flask'),
+ 'magym': ('Project', 'Mishwar', 'A multi-vendor delivery platform: one basket, a part and a rider for each shop', 'SQL Server · T-SQL · Python · Flask'),
  'magym-live': ('Live app', 'Mishwar', 'Try the delivery platform in your browser, on its own SQL Server database', 'SQL Server · T-SQL · Python · Flask'),
  'doordash': ('Project', 'DooRDasH', 'A two-player board game in Java with a JavaFX interface and 165 JUnit tests', 'Java · JavaFX · JUnit'),
  'doordash-play': ('Play in the browser', 'DooRDasH', 'The two-player board game, ported line by line from Java to JavaScript', 'Java · JavaFX · JavaScript'),

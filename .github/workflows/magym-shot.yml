@@ -1,6 +1,6 @@
-name: MAGYM screenshot
+name: Mishwar screenshot
 
-# Takes a fresh screenshot of the live Mishwar app (formerly MAGYM Logistics) for its home page tab
+# Takes a fresh screenshot of the live Mishwar app for its home page tab
 # (tools/magym-shot/shot.py) and commits it. Run it from the Actions tab when the
 # app's look changes.
 on:

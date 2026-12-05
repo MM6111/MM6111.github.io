@@ -1,4 +1,4 @@
-"""Runs the MAGYM web app for the portfolio and keeps it on the newest commit of the team repository,
+"""Runs the Mishwar web app for the portfolio and keeps it on the newest commit of the team repository,
 Adam-Ahmed1/magym-logistics.
 
 Starts SQL Server and gunicorn, then asks GitHub for the newest commit every POLL seconds.
