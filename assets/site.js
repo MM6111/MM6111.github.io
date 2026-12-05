@@ -119,7 +119,7 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
       if (Date.now() - (+sessionStorage.getItem('mishwar-wake') || 0) < 4 * 60 * 1000) return;
       sessionStorage.setItem('mishwar-wake', Date.now());
     } catch {}
-    fetch('https://magym-live.vercel.app/', { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {});
+    fetch('https://mishwar-live.vercel.app/', { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {});
   };
   if (!('IntersectionObserver' in window)) return wake();
   const io = new IntersectionObserver(entries => {

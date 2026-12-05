@@ -14,7 +14,7 @@ import pathlib
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-APP = 'https://magym-live.vercel.app'
+APP = 'https://mishwar-live.vercel.app'
 OUT = pathlib.Path(__file__).resolve().parents[2] / 'assets/img'
 ACCOUNTS = {'admin': ('mona.hassan', 'Pass@001'), 'customer': ('ahmed.salem', 'Pass@017'),
             'partner': ('tarek.fouad', 'Pass@004'), 'rider': ('ali.ibrahim', 'Pass@012')}

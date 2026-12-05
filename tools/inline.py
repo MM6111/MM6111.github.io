@@ -45,7 +45,7 @@ assert all('data-src="site.css"' in p.read_text(encoding="utf-8") for p in pages
 # Inline scripts run only if their exact text is hashed here, so run this after editing any of them.
 # Styles keep 'unsafe-inline': pages use style="" attributes, and CSS cannot run code.
 EXTRA = {  # what a page needs beyond the base policy
-    "projects/mishwar/live/index.html": "; frame-src https://magym-live.vercel.app",
+    "projects/mishwar/live/index.html": "; frame-src https://mishwar-live.vercel.app",
     "projects/restaurant-planner/demo/index.html": "; worker-src 'self'",
 }
 INLINE_JS = re.compile(r"<script(?![^>]*\ssrc=)(?![^>]*application/ld\+json)[^>]*>(.*?)</script>", re.S)
@@ -59,7 +59,7 @@ for page in ROOT.rglob("*.html"):
     wasm = " 'wasm-unsafe-eval'" if "demo/" in rel else ""  # the Prolog engine is WebAssembly
     csp = (f"default-src 'none'; script-src 'self'{wasm}{hashes}; style-src 'self' 'unsafe-inline'; "
            "img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; "
-           "connect-src 'self' https://api.github.com https://magym-live.vercel.app; "
+           "connect-src 'self' https://api.github.com https://mishwar-live.vercel.app; "
            f"base-uri 'none'; form-action 'none'{EXTRA.get(rel, '')}")
     new = html.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{csp}">', 1)
     assert "Content-Security-Policy" in new, f"{rel}: no <meta charset> to put the CSP after"

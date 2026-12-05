@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u9X6298lwIrBiBD2zvSpXsrzJjV1GDJKCMIsBmnvK3Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com https://magym-live.vercel.app; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fH3xusbbC9Q5PsgrQ65ZKDzAtO4NPbGDLDkGBHVqX2w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com https://mishwar-live.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Restaurant Planning System | Mohamed Mostafa Hassan</title>
 <meta name="description" content="A Prolog reservation scheduler and a Haskell supply planner, with a live demo that runs Prolog in the browser.">
@@ -229,7 +229,7 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
       if (Date.now() - (+sessionStorage.getItem('mishwar-wake') || 0) < 4 * 60 * 1000) return;
       sessionStorage.setItem('mishwar-wake', Date.now());
     } catch {}
-    fetch('https://magym-live.vercel.app/', { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {});
+    fetch('https://mishwar-live.vercel.app/', { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(() => {});
   };
   if (!('IntersectionObserver' in window)) return wake();
   const io = new IntersectionObserver(entries => {

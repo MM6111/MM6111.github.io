@@ -102,13 +102,13 @@ def check_cache():
         problems.append('the landing page links no versioned static file')
         return
     for path, want in ((links[0], 'immutable'), (links[0].split('?')[0], 'max-age=300')):
-        r = urllib.request.urlopen(urllib.request.Request(BASE + path, headers={'Host': 'magym-live.vercel.app'}), timeout=30)
+        r = urllib.request.urlopen(urllib.request.Request(BASE + path, headers={'Host': 'mishwar-live.vercel.app'}), timeout=30)
         if want not in r.headers.get('Cache-Control', ''):
             problems.append(f'{path}: Cache-Control {r.headers.get("Cache-Control")!r}, expected {want}')
     # /__anon/ (where vercel.json sends visitors without cookies) may be kept by the CDN and is
     # the landing page; with a cookie, or at the plain address, never
     for path, cookie, want in (('/__anon/', '', True), ('/__anon/', 'magym_lang=ar', False), ('/', '', False)):
-        req = urllib.request.Request(BASE + path, headers={'Host': 'magym-live.vercel.app', **({'Cookie': cookie} if cookie else {})})
+        req = urllib.request.Request(BASE + path, headers={'Host': 'mishwar-live.vercel.app', **({'Cookie': cookie} if cookie else {})})
         r = urllib.request.urlopen(req, timeout=30)
         body = r.read().decode('utf-8', 'replace')
         if bool(r.headers.get('Vercel-CDN-Cache-Control')) != want or '<html' not in body:
@@ -126,8 +126,8 @@ def check_security():
     form = urllib.parse.urlencode({'username': user, 'password': password}).encode()
     for headers, want in (({'Sec-Fetch-Site': 'cross-site', 'Origin': 'https://evil.example'}, 403),
                           ({'Origin': 'https://evil.example'}, 403),
-                          ({'Sec-Fetch-Site': 'same-origin', 'Origin': 'https://magym-live.vercel.app'}, 200)):
-        req = urllib.request.Request(BASE + f'/login/{role}', data=form, headers={'Host': 'magym-live.vercel.app', **headers})
+                          ({'Sec-Fetch-Site': 'same-origin', 'Origin': 'https://mishwar-live.vercel.app'}, 200)):
+        req = urllib.request.Request(BASE + f'/login/{role}', data=form, headers={'Host': 'mishwar-live.vercel.app', **headers})
         try:
             r = opener().open(req, timeout=30)
             status, csp = r.status, r.headers.get('Content-Security-Policy', '')
