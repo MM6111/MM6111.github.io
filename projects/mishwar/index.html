@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u9X6298lwIrBiBD2zvSpXsrzJjV1GDJKCMIsBmnvK3Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com https://magym-live.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mishwar | Mohamed Mostafa Hassan</title>
-<meta name="description" content="Mishwar, a delivery platform where one basket holds items from several shops. I built its SQL Server foundations and moderation procedures, and the admin insight pages of its Flask app.">
+<meta name="description" content="Mishwar, a delivery platform where one basket holds items from several shops, split into a part and a rider for each. Built on SQL Server, T-SQL and Flask by a team of five.">
 <link rel="canonical" href="https://mm6111.github.io/projects/mishwar/">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Mishwar">
-<meta property="og:description" content="Mishwar, a delivery platform where one basket holds items from several shops. I built its SQL Server foundations and moderation procedures, and the admin insight pages of its Flask app.">
+<meta property="og:description" content="Mishwar, a delivery platform where one basket holds items from several shops, split into a part and a rider for each. Built on SQL Server, T-SQL and Flask by a team of five.">
 <meta property="og:url" content="https://mm6111.github.io/projects/mishwar/">
 <meta property="og:image" content="https://mm6111.github.io/assets/og/magym.png">
 <meta property="og:image:width" content="1200">
@@ -42,7 +42,7 @@
     <a class="back" href="/#projects">All projects</a>
     <h1>Mishwar</h1>
     <p class="lede">A delivery platform for local restaurants and pharmacies. One basket can hold items from several shops, and checkout splits it into a part for each shop, with its own rider. A team project at the German University in Cairo.</p>
-    <dl class="facts"><div><dt>My role</dt><dd>Database and admin pages</dd></div><div><dt>Team</dt><dd>Five students</dd></div><div><dt>Stack</dt><dd>SQL Server, T-SQL, Python, Flask</dd></div><div><dt>When</dt><dd>Sep to Dec 2026</dd></div></dl>
+    <dl class="facts"><div><dt>Team</dt><dd>Five students</dd></div><div><dt>Built for</dt><dd>Customers, shops, riders and admins</dd></div><div><dt>Stack</dt><dd>SQL Server, T-SQL, Python, Flask</dd></div><div><dt>Timeline</dt><dd>September to December 2026</dd></div></dl>
     <div class="actions"><a class="btn btn-solid" href="/projects/mishwar/live/">Try the live app</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics">Code on GitHub</a></div>
   </div>
 </section>
@@ -50,12 +50,67 @@
   <div class="wrap">
     <figure class="lead-shot">
       <div class="shot cut"><img src="/assets/img/magym-app.webp" srcset="/assets/img/magym-app-720.webp 720w, /assets/img/magym-app.webp 1440w" sizes="(max-width: 1180px) 92vw, 1084px" alt="The Mishwar landing page in cream, pistachio and burgundy, with its shopping-basket logo, the headline Many shops. One basket. At your door., and a map card that follows a rider from Koshary El Tahrir to the customer." width="1440" height="1080"></div>
-      <figcaption>The landing page. Behind sign-in there is a dashboard for each of the four roles: admin, partner, rider and customer.</figcaption>
+      <figcaption>The landing page, before signing in.</figcaption>
     </figure>
 
     <div class="prose">
+      <h2>The idea</h2>
+      <p>Ordering dinner and something from the pharmacy usually means two separate orders. In Mishwar it is one basket and one payment. At checkout the order splits into a part for each shop, and each part gets its own rider, status and rating.</p>
+    </div>
+    <figure class="case-fig">
+      <div class="flow">
+        <div class="flow-node"><span class="flow-k">Basket</span><b>Items from two shops</b><ul><li>Koshary, rice pudding: a restaurant</li><li>Vitamin C: a pharmacy</li></ul></div>
+        <div class="flow-to" aria-hidden="true"></div>
+        <div class="flow-node"><span class="flow-k">Checkout</span><b>One order, one payment</b><ul><li>Zone sets the delivery fee</li><li>Voucher, if any, applies once</li></ul></div>
+        <div class="flow-to" aria-hidden="true"></div>
+        <div class="flow-parts">
+          <div class="flow-part"><div class="flow-node"><span class="flow-k">Part 1</span><b>The restaurant</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rider</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rating</b></div></div>
+          <div class="flow-part"><div class="flow-node"><span class="flow-k">Part 2</span><b>The pharmacy</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rider</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rating</b></div></div>
+        </div>
+      </div>
+      <figcaption>A customer pays once; each shop prepares and sends its own part. The order’s status follows its parts.</figcaption>
+    </figure>
+
+    <div class="prose after-gallery">
+      <h2>Four roles</h2>
+      <p>Each role signs in to its own dashboard.</p>
+    </div>
+    <div class="gallery">
+      <figure>
+        <div class="shot"><img src="/assets/img/mishwar/customer-home-ar-720.webp" srcset="/assets/img/mishwar/customer-home-ar-720.webp 720w, /assets/img/mishwar/customer-home-ar.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="The customer home page in Egyptian Arabic, laid out right to left: a greeting, the wallet balance, the delivery address and nearby shops with photos, delivery times and ratings." width="1440" height="900" loading="lazy" decoding="async"></div>
+        <figcaption><strong>Customers</strong> browse the shops that deliver to their address, pay by cash, card or wallet, and apply vouchers. Shown in Arabic.</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="/assets/img/mishwar/customer-order-720.webp" srcset="/assets/img/mishwar/customer-order-720.webp 720w, /assets/img/mishwar/customer-order.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="One customer order in two parts: Koshary El Tahrir, on the way with rider Ali Ibrahim, and Seif Pharmacy, with rider Mostafa Kamal assigned. Each part has its own progress line from order placed to delivered." width="1440" height="900" loading="lazy" decoding="async"></div>
+        <figcaption><strong>Tracking.</strong> Each part of an order moves on its own and is rated on its own, with its rider. The estimate uses the shop’s promised time and how long riders in that zone usually take.</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="/assets/img/mishwar/partner-home-night-720.webp" srcset="/assets/img/mishwar/partner-home-night-720.webp 720w, /assets/img/mishwar/partner-home-night.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="A partner’s home page in the night theme: Koshary El Tahrir shown as open, its steps from registered to live for customers, and counts of its products, products on discount and its customer rating." width="1440" height="900" loading="lazy" decoding="async"></div>
+        <figcaption><strong>Partners</strong> register a business, which goes live once an admin approves it, then manage products and discounts and follow their sales and reviews. Shown in the night theme.</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="/assets/img/mishwar/rider-home-720.webp" srcset="/assets/img/mishwar/rider-home-720.webp 720w, /assets/img/mishwar/rider-home.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="A rider’s home page: an on-shift switch, counts of active deliveries, deliveries and earnings today and the rider’s rating, and the next step: deliver order 6 to the customer, with a map." width="1440" height="900" loading="lazy" decoding="async"></div>
+        <figcaption><strong>Riders</strong> go on shift, pick up and deliver parts, and keep 80% of each delivery fee.</figcaption>
+      </figure>
+    </div>
+
+    <div class="prose after-gallery">
+      <p><strong>Admins</strong> approve new businesses, run delivery zones, issue vouchers, blacklist customers, and follow the platform through reports. The platform keeps a 10% commission on sales. The report pages are the part I built, shown below.</p>
+
+      <h2>How it is built</h2>
+      <p>The rules live in the database. Every change to the data, from checkout to a rider marking a delivery, goes through a T-SQL stored procedure that checks its input and returns an error code; reports are views and table-valued functions. The Flask app calls them and turns each code into a message that says what went wrong and how to fix it.</p>
+      <p>The interface uses Jinja templates with Tailwind CSS and daisyUI. It works in English and Egyptian Arabic, with a right-to-left layout for Arabic, in day and night themes, and installs as an app with an offline page. Keyboard search opens any page or action, and every report downloads as CSV.</p>
+      <p>For customers, a notice appears when part of their order moves on, an order more than two hours past its estimate comes with an apology and clear options, and Mishwar Bolt, a help assistant built on set questions rather than AI, answers from their own orders: where an order is, cancelling, rating, vouchers and opening hours.</p>
+      <p>We built it in three stages: the data model, the database, then the web app. The data model is an enhanced entity-relationship diagram with a hierarchy of users (admin, partner, rider, customer) and of businesses (restaurant, pharmacy), around carts, orders and their parts, payments, deliveries, feedback, zones and vouchers.</p>
+    </div>
+    <figure class="case-fig">
+      <div class="shot cut"><img src="/assets/img/magym-eerd.webp" srcset="/assets/img/magym-eerd-750.webp 750w, /assets/img/magym-eerd.webp 1500w" sizes="(max-width: 1180px) 92vw, 1084px" loading="lazy" decoding="async" alt="Mishwar EERD: the user hierarchy (admin, partner, rider, customer), the business hierarchy (restaurant, pharmacy), and carts, orders, suborders, payments, deliveries, feedback, zones and vouchers." width="1500" height="1209"></div>
+      <figcaption>The diagram is in the repository as <a href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms1/eerd.pdf">a PDF</a> and as an editable draw.io file.</figcaption>
+    </figure>
+
+    <div class="prose after-gallery">
       <h2>What I built</h2>
-      <p>We built Mishwar in three stages: the data model, the database, then the web app. I worked on all three. My part was the foundations of the database and its moderation tools, then the admin pages that report on the platform.</p>
+      <p>I worked on all three stages: the diagram with the team, then the foundations of the database and its moderation tools, then the admin’s report pages.</p>
 
       <h3>In the database</h3>
       <ul>
@@ -66,12 +121,12 @@
       </ul>
 
       <h3>In the web app</h3>
-      <p>I wrote the Flask routes and Jinja templates for six admin pages, and a date-range picker with preset periods that the zone comparison and rider pages share.</p>
+      <p>The Flask routes and Jinja templates for six admin pages, and a date-range picker with preset periods that the zone comparison and rider pages share.</p>
     </div>
     <div class="gallery">
       <figure>
         <div class="shot"><img src="/assets/img/mishwar/admin-home-720.webp" srcset="/assets/img/mishwar/admin-home-720.webp 720w, /assets/img/mishwar/admin-home.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="Admin home page: a greeting for the super admin, a card saying The platform looks healthy today, and counts of active businesses, available riders, orders today, average delivery time and low ratings today." width="1440" height="900" loading="lazy" decoding="async"></div>
-        <figcaption><strong>Platform health.</strong> The admin home page shows today’s numbers and raises an alert when no rider is free, no business is active, ratings drop, or an order’s totals do not match its parts and payment.</figcaption>
+        <figcaption><strong>Platform health.</strong> The admin home page shows today’s numbers and raises an alert when no rider is free, no business is active, low ratings come in, or an order’s totals do not match its parts and payment.</figcaption>
       </figure>
       <figure>
         <div class="shot"><img src="/assets/img/mishwar/admin-zones-720.webp" srcset="/assets/img/mishwar/admin-zones-720.webp 720w, /assets/img/mishwar/admin-zones.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="Zones page: a form to create a zone with a name and delivery fee, and a table of all zones with a field to change each fee." width="1440" height="900" loading="lazy" decoding="async"></div>
@@ -129,56 +184,6 @@ WHERE order_id IN (SELECT order_id FROM dbo.SubOrder
   WHERE business_id = @business_id AND status = 'Cancelled');</code></pre>
       <p>The full procedure is <code>Suspend_Business</code> in <a href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms2/Team_44.sql">Team_44.sql</a>.</p>
 
-      <h2>How an order moves</h2>
-      <p>The whole platform is built around one idea: a customer pays once, but each shop prepares and sends its own part.</p>
-    </div>
-    <figure class="case-fig">
-      <div class="flow">
-        <div class="flow-node"><span class="flow-k">Basket</span><b>Items from two shops</b><ul><li>Koshary, rice pudding: a restaurant</li><li>Vitamin C: a pharmacy</li></ul></div>
-        <div class="flow-to" aria-hidden="true"></div>
-        <div class="flow-node"><span class="flow-k">Checkout</span><b>One order, one payment</b><ul><li>Zone sets the delivery fee</li><li>Voucher, if any, applies once</li></ul></div>
-        <div class="flow-to" aria-hidden="true"></div>
-        <div class="flow-parts">
-          <div class="flow-part"><div class="flow-node"><span class="flow-k">Part 1</span><b>The restaurant</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rider</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rating</b></div></div>
-          <div class="flow-part"><div class="flow-node"><span class="flow-k">Part 2</span><b>The pharmacy</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rider</b></div><div class="flow-to" aria-hidden="true"></div><div class="flow-node"><b>Its rating</b></div></div>
-        </div>
-      </div>
-      <figcaption>Each part has its own rider, status and feedback. The order’s status follows its parts.</figcaption>
-    </figure>
-
-    <div class="prose after-gallery">
-      <h2>The data model</h2>
-      <p>We started from an enhanced entity-relationship diagram, which became a relational schema and then the SQL Server database. I worked on the diagram with the team. It has two hierarchies, one for users (admin, partner, rider, customer) and one for businesses (restaurant, pharmacy), around carts, orders and their parts, payments, deliveries, feedback, zones and vouchers.</p>
-    </div>
-    <figure class="case-fig">
-      <div class="shot cut"><img src="/assets/img/magym-eerd.webp" srcset="/assets/img/magym-eerd-750.webp 750w, /assets/img/magym-eerd.webp 1500w" sizes="(max-width: 1180px) 92vw, 1084px" loading="lazy" decoding="async" alt="Mishwar EERD: the user hierarchy (admin, partner, rider, customer), the business hierarchy (restaurant, pharmacy), and carts, orders, suborders, payments, deliveries, feedback, zones and vouchers." width="1500" height="1209"></div>
-      <figcaption>The diagram is in the repository as <a href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms1/eerd.pdf">a PDF</a> and as an editable draw.io file.</figcaption>
-    </figure>
-
-    <div class="prose after-gallery">
-      <h2>The rest of the app</h2>
-      <p>My teammates built the customer, partner and rider dashboards and the other admin pages. The app works in English and Egyptian Arabic, by day and by night, shows each part of an order moving live, and installs on a phone like an app.</p>
-    </div>
-    <div class="gallery">
-      <figure>
-        <div class="shot"><img src="/assets/img/mishwar/customer-order-720.webp" srcset="/assets/img/mishwar/customer-order-720.webp 720w, /assets/img/mishwar/customer-order.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="One customer order in two parts: Koshary El Tahrir, on the way with rider Ali Ibrahim, and Seif Pharmacy, with rider Mostafa Kamal assigned. Each part has its own progress line from order placed to delivered." width="1440" height="900" loading="lazy" decoding="async"></div>
-        <figcaption><strong>One order, two parts.</strong> The customer follows each shop’s part and rider separately.</figcaption>
-      </figure>
-      <figure>
-        <div class="shot"><img src="/assets/img/mishwar/customer-home-ar-720.webp" srcset="/assets/img/mishwar/customer-home-ar-720.webp 720w, /assets/img/mishwar/customer-home-ar.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="The customer home page in Egyptian Arabic, laid out right to left: a greeting, the wallet balance, the delivery address and nearby shops with photos, delivery times and ratings." width="1440" height="900" loading="lazy" decoding="async"></div>
-        <figcaption><strong>In Arabic.</strong> The whole interface switches to Egyptian Arabic and a right-to-left layout.</figcaption>
-      </figure>
-      <figure>
-        <div class="shot"><img src="/assets/img/mishwar/partner-home-night-720.webp" srcset="/assets/img/mishwar/partner-home-night-720.webp 720w, /assets/img/mishwar/partner-home-night.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="A partner’s home page in the night theme: Koshary El Tahrir shown as open, its steps from registered to live for customers, and counts of its products, products on discount and its customer rating." width="1440" height="900" loading="lazy" decoding="async"></div>
-        <figcaption><strong>At night.</strong> A partner’s home page in the night theme.</figcaption>
-      </figure>
-      <figure>
-        <div class="shot"><img src="/assets/img/mishwar/rider-home-720.webp" srcset="/assets/img/mishwar/rider-home-720.webp 720w, /assets/img/mishwar/rider-home.webp 1440w" sizes="(max-width: 860px) 92vw, 530px" alt="A rider’s home page: an on-shift switch, counts of active deliveries, deliveries and earnings today and the rider’s rating, and the next step: deliver order 6 to the customer, with a map." width="1440" height="900" loading="lazy" decoding="async"></div>
-        <figcaption><strong>For riders.</strong> A rider goes on shift, sees today’s deliveries and earnings, and gets the next step for each order.</figcaption>
-      </figure>
-    </div>
-
-    <div class="prose after-gallery">
       <h2>Try it</h2>
       <p><a href="/projects/mishwar/live/">The live app</a> runs the team’s latest code on its own copy of the database, which starts again from the sample data whenever the team pushes a change. Sign in with one of the sample accounts:</p>
       <div class="table-scroll" role="region" aria-label="Sample accounts" tabindex="0">
