@@ -1,7 +1,7 @@
 name: Mishwar screenshot
 
-# Takes a fresh screenshot of the live Mishwar app for its home page tab
-# (tools/magym-shot/shot.py) and commits it. Run it from the Actions tab when the
+# Takes fresh screenshots of the live Mishwar app for the home page tab and the project
+# page (tools/magym-shot/shot.py) and commits it. Run it from the Actions tab when the
 # app's look changes.
 on:
   push:
@@ -23,8 +23,8 @@ jobs:
       - run: python tools/magym-shot/shot.py
       - name: Commit the screenshot if it changed
         run: |
-          git add assets/img/magym-app.webp assets/img/magym-app-720.webp
+          git add assets/img/magym-app.webp assets/img/magym-app-720.webp assets/img/mishwar
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m 'Update the Mishwar app screenshot'
+            commit -q -m 'Update the Mishwar app screenshots'
           git pull -q --rebase && git push -q
