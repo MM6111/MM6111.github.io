@@ -16,10 +16,11 @@ from playwright.sync_api import sync_playwright
 
 APP = 'https://magym-live.vercel.app'
 OUT = pathlib.Path(__file__).resolve().parents[2] / 'assets/img'
-ACCOUNTS = {'admin': ('mona.hassan', 'Pass@001'), 'customer': ('ahmed.salem', 'Pass@017')}
+ACCOUNTS = {'admin': ('mona.hassan', 'Pass@001'), 'customer': ('ahmed.salem', 'Pass@017'),
+            'partner': ('tarek.fouad', 'Pass@004')}
 SEPT = 'from=2026-09-01&to=2026-09-30'  # the month the seed orders are in
 
-# name, role, path, language, colour scheme
+# name, role, path, language, colour scheme, and optionally a heading to scroll to the top
 PAGES = [
     ('admin-home', 'admin', '/admin/home', 'en', 'light'),
     ('admin-zones', 'admin', '/admin/zones', 'en', 'light'),
@@ -27,9 +28,10 @@ PAGES = [
     ('admin-daily-revenue', 'admin', '/admin/daily-revenue', 'en', 'light'),
     ('admin-riders', 'admin', f'/admin/riders?{SEPT}', 'en', 'light'),
     ('admin-market', 'admin', '/admin/market', 'en', 'light'),
-    ('admin-zone-comparison-night', 'admin', f'/admin/zone-comparison?{SEPT}', 'en', 'dark'),
-    ('customer-order', 'customer', '/customer/orders/6', 'en', 'light'),  # one order, two shops
+    # order 6 has a part from a restaurant and a part from a pharmacy
+    ('customer-order', 'customer', '/customer/orders/6', 'en', 'light', 'Where each part is now'),
     ('customer-home-ar', 'customer', '/customer/home', 'ar', 'light'),
+    ('partner-home-night', 'partner', '/partner/home', 'en', 'dark'),
 ]
 
 # The first-visit tour would cover the page; tell it it has been seen.
@@ -83,7 +85,7 @@ with sync_playwright() as p:
 
     (OUT / 'mishwar').mkdir(exist_ok=True)
     sessions = {}
-    for name, role, path, lang, scheme in PAGES:
+    for name, role, path, lang, scheme, *heading in PAGES:
         key = (role, lang, scheme)
         if key not in sessions:
             ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, color_scheme=scheme,
@@ -102,6 +104,9 @@ with sync_playwright() as p:
         pg = sessions[key]
         pg.goto(APP + path, wait_until='networkidle', timeout=120_000)
         assert path.split('?')[0] in pg.url, (name, pg.url)
+        if heading:
+            pg.get_by_role('heading', name=heading[0]).evaluate(
+                'h => window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 32)')
         settle(pg)
         save(pg.screenshot(), (1440, 900), f'mishwar/{name}')
     browser.close()
