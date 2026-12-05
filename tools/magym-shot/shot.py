@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 APP = 'https://magym-live.vercel.app'
 OUT = pathlib.Path(__file__).resolve().parents[2] / 'assets/img'
 ACCOUNTS = {'admin': ('mona.hassan', 'Pass@001'), 'customer': ('ahmed.salem', 'Pass@017'),
-            'partner': ('tarek.fouad', 'Pass@004')}
+            'partner': ('tarek.fouad', 'Pass@004'), 'rider': ('ali.ibrahim', 'Pass@012')}
 SEPT = 'from=2026-09-01&to=2026-09-30'  # the month the seed orders are in
 
 # name, role, path, language, colour scheme, and optionally a heading to scroll to the top
@@ -32,6 +32,7 @@ PAGES = [
     ('customer-order', 'customer', '/customer/orders/6', 'en', 'light', 'Where each part is now'),
     ('customer-home-ar', 'customer', '/customer/home', 'ar', 'light'),
     ('partner-home-night', 'partner', '/partner/home', 'en', 'dark'),
+    ('rider-home', 'rider', '/rider/home', 'en', 'light'),
 ]
 
 # The first-visit tour would cover the page; tell it it has been seen.
@@ -106,7 +107,7 @@ with sync_playwright() as p:
         assert path.split('?')[0] in pg.url, (name, pg.url)
         if heading:
             pg.get_by_role('heading', name=heading[0]).evaluate(
-                'h => window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 32)')
+                'h => window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 150)')  # below the app's sticky menu
         settle(pg)
         save(pg.screenshot(), (1440, 900), f'mishwar/{name}')
     browser.close()
