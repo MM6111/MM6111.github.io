@@ -220,6 +220,26 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
   }, { rootMargin: '100px' });
   targets.forEach(t => io.observe(t));
 })();
+
+// The live Mishwar app sleeps when nobody uses it and takes a few seconds to start.
+// Start it as soon as a "Try the live app" link comes on screen, so it is ready by the click.
+(() => {
+  const links = document.querySelectorAll('a[href="/projects/mishwar/live/"]');
+  if (!links.length) return;
+  const wake = () => {
+    try {
+      // an instance stays up 5 minutes after its last request
+      if (Date.now() - (+sessionStorage.getItem('mishwar-wake') || 0) < 4 * 60 * 1000) return;
+      sessionStorage.setItem('mishwar-wake', Date.now());
+    } catch {}
+    fetch('https://magym-live.vercel.app/__wake', { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(() => {});
+  };
+  if (!('IntersectionObserver' in window)) return wake();
+  const io = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) { io.disconnect(); wake(); }
+  });
+  links.forEach(a => io.observe(a));
+})();
 </script>
 </body>
 </html>

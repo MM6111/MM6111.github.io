@@ -242,6 +242,10 @@ def start_gunicorn():
 
 def main():
     os.makedirs(RELEASES, exist_ok=True)
+    os.environ.setdefault('SECRET_KEY', os.urandom(32).hex())
+    # A start is a visitor waiting: load the baked app while SQL Server boots, not after.
+    # serve.py holds requests until SQL Server takes connections.
+    web = start_gunicorn() if '--bake' not in sys.argv and current_state() else None
     sql = start_sql_server()
 
     if '--bake' in sys.argv:
@@ -252,10 +256,9 @@ def main():
         sql.wait()
         return
 
-    os.environ.setdefault('SECRET_KEY', os.urandom(32).hex())
-    if current_state() is None:  # image without a baked version
+    if web is None:  # image without a baked version
         write_state(STATE, prepare(newest_sha()))
-    web = start_gunicorn()
+        web = start_gunicorn()
     log('serving', current_state()['sha'])
 
     procs = {'sql': sql, 'web': web}

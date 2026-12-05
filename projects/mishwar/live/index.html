@@ -33,11 +33,15 @@ html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; -we
 .topbar { position: fixed; left: 0; right: 0; top: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 14px; font: 13px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 .topbar a { color: #c8c8c8; text-decoration: none; }
 .topbar a:hover, .topbar a:focus-visible { color: #fff; text-decoration: underline; }
-iframe { position: fixed; top: 32px; left: 0; width: 100%; height: calc(100% - 32px); border: 0; background: #fff; }
+iframe { position: fixed; top: 32px; left: 0; width: 100%; height: calc(100% - 32px); border: 0; }
+/* Shows through the frame until the app paints: a sleeping app takes a few seconds to start. */
+.starting { position: fixed; inset: 32px 0 0; display: grid; place-content: center; gap: 6px; text-align: center; color: #c8c8c8; font: 15px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.starting small { color: #8a8a8a; font-size: 13px; }
 </style>
 </head>
 <body>
 <nav class="topbar" aria-label="Site"><a href="/projects/mishwar/">← Back to Mishwar</a><a href="https://magym-live.vercel.app/" target="_top">Open on its own ↗</a></nav>
-<iframe src="https://magym-live.vercel.app/" title="Mishwar web app" allow="clipboard-write"></iframe>
+<p class="starting" role="status">Starting Mishwar…<small>The app sleeps when nobody uses it; waking it takes a few seconds.</small></p>
+<iframe src="https://magym-live.vercel.app/" title="Mishwar web app" allow="clipboard-write" onload="document.querySelector('.starting')?.remove(); this.style.background = '#fff'"></iframe>
 </body>
 </html>

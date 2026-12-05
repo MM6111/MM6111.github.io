@@ -6,14 +6,21 @@ Three things differ from running the project on a laptop, all without touching i
 - cookies: the portfolio shows the app inside a frame on another site, where browsers only
   keep cookies marked SameSite=None; Secure (and Partitioned for browsers that block
   third-party cookies), so the sign-in session and language choice stay remembered there; and
-- a connection to SQL Server waits up to 30 seconds for it, because live.py restarts it after an update.
-On the public site the CSS and scripts are also cached for 5 minutes by Vercel's CDN.
+- a connection to SQL Server waits up to 30 seconds for it: live.py starts the app while SQL Server
+  is still booting, and restarts SQL Server after an update.
+Two more additions, outside the project's code: every url_for('static', ...) gets ?v=<hash of the file>,
+so browsers and Vercel's CDN keep those files for a year and a changed file is fetched at once
+under its new address; and /__wake answers 204, so the portfolio can start a sleeping instance early.
 """
+import hashlib
 import json
 import os
 import re
 import sys
 import time
+from urllib.parse import parse_qs
+
+from werkzeug.security import safe_join
 
 state = json.load(open(os.environ.get('LIVE_STATE', '/data/current.json')))
 os.environ['DB_NAME'] = state['db']
@@ -35,17 +42,36 @@ open_connection = db.get_connection
 
 def get_connection():
     # live.py restarts SQL Server after an update; wait for it rather than fail the request
-    for _ in range(30):
+    for _ in range(120):
         try:
             return open_connection()
         except pyodbc.Error:
-            time.sleep(1)
+            time.sleep(0.25)
     return open_connection()
 
 
 db.get_connection = get_connection
 
 from app import app as flask_app  # noqa: E402
+
+file_hashes = {}  # a release's files never change, so each is hashed once
+
+
+def file_hash(name):
+    if name not in file_hashes:
+        try:
+            with open(safe_join(flask_app.static_folder, name) or '', 'rb') as f:
+                file_hashes[name] = hashlib.sha256(f.read()).hexdigest()[:12]
+        except OSError:
+            return None  # not cached, so made-up addresses cannot grow the dict
+    return file_hashes[name]
+
+
+@flask_app.url_defaults
+def static_version(endpoint, values):
+    if endpoint == 'static' and 'v' not in values and 'filename' in values and file_hash(values['filename']):
+        values['v'] = file_hash(values['filename'])
+
 
 SAMESITE = re.compile(r';\s*SameSite=[^;]*', re.IGNORECASE)
 
@@ -55,18 +81,33 @@ def embeddable(v):
 
 
 def app(environ, start_response):
+    path = environ.get('PATH_INFO', '')
+    if path == '/__wake':
+        # The portfolio calls this when a visitor is likely to open the app, so a sleeping
+        # instance boots while they are still reading. Answers once SQL Server takes connections.
+        try:
+            get_connection().close()
+        except pyodbc.Error:
+            pass
+        start_response('204 No Content', [('Cache-Control', 'no-store')])
+        return [b'']
     # Plain cookies for the local checks (http://localhost); frame-friendly ones on the public https site.
     if environ.get('HTTP_HOST', '').split(':')[0] in ('localhost', '127.0.0.1'):
         return flask_app(environ, start_response)
 
-    static = environ.get('PATH_INFO', '').startswith('/static/')
+    static = path.startswith('/static/')
+    # Only when the asked-for version is this instance's file: during an update another
+    # instance may still hold the old one, which must not be kept under the new address.
+    versioned = static and 'v=' in environ.get('QUERY_STRING', '') and parse_qs(environ.get('QUERY_STRING', '')).get('v') == [file_hash(path[len('/static/'):])]
 
     def start(status, headers, exc_info=None):
         headers = [(k, embeddable(v) if k.lower() == 'set-cookie' else v) for k, v in headers]
         if static and status.startswith('200'):
-            # Let Vercel's CDN serve the CSS and scripts for 5 minutes, so a visit is fast and
-            # does not wake extra instances; a changed file shows within those 5 minutes.
+            # Versioned files (?v=<hash>) never change under their address: browsers and Vercel's
+            # CDN keep them a year, so a visit asks the instance only for the page itself.
+            # The few addresses written by hand (the service worker's icon) keep 5 minutes.
             headers = [(k, v) for k, v in headers if k.lower() != 'cache-control']
-            headers.append(('Cache-Control', 'public, max-age=300, s-maxage=300'))
+            headers.append(('Cache-Control', 'public, max-age=31536000, immutable' if versioned
+                            else 'public, max-age=300, s-maxage=300'))
         return start_response(status, headers, exc_info)
     return flask_app(environ, start)

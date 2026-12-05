@@ -4,7 +4,9 @@
    the site keeps answering every request.
 2. Every role signs in with a seed account and opens every page it can reach by links;
    no page may fail with a server error.
-3. Prints how fast the landing page answers.
+3. Static files are linked as /static/...?v=<hash> and cached for a year on the public site,
+   and /__wake answers.
+4. Prints how fast the container started and how fast the landing page answers.
 
     python check.py <sha of main>
 """
@@ -38,13 +40,15 @@ def get(op, path, data=None):
 
 
 def wait_up():
-    for _ in range(300):
+    start = time.time()
+    for _ in range(3000):
         try:
             if get(opener(), '/')[0] == 200:
+                print(f'::notice::first page {time.time() - start:.1f} s after the container started')
                 return
         except OSError:
             pass
-        time.sleep(1)
+        time.sleep(0.1)
     sys.exit('::error::The site did not answer within 5 minutes')
 
 
@@ -88,6 +92,21 @@ def check_pages():
             problems.append(f'{role} sign-in ended on {path} ({status})')
             continue
         print(f'::notice::{role}: opened {crawl(op, path)} pages')
+
+
+def check_cache():
+    """Static links carry ?v=<hash>; on the public site (any other Host) that file is kept a year."""
+    body = get(opener(), '/')[2]
+    links = re.findall(r'"(/static/[^"?]+\?v=[0-9a-f]{12})"', body)
+    if not links:
+        problems.append('the landing page links no versioned static file')
+        return
+    for path, want in ((links[0], 'immutable'), (links[0].split('?')[0], 'max-age=300')):
+        r = urllib.request.urlopen(urllib.request.Request(BASE + path, headers={'Host': 'magym-live.vercel.app'}), timeout=30)
+        if want not in r.headers.get('Cache-Control', ''):
+            problems.append(f'{path}: Cache-Control {r.headers.get("Cache-Control")!r}, expected {want}')
+    if get(opener(), '/__wake')[0] != 204:
+        problems.append('/__wake did not answer 204')
 
 
 def check_update(main_sha):
@@ -159,6 +178,7 @@ memory('after start')
 check_update(sys.argv[1])
 memory('after update')
 check_pages()
+check_cache()
 memory('after pages')
 check_speed()
 for p in problems[:20]:

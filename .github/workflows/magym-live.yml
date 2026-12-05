@@ -6,7 +6,8 @@ name: Mishwar live app
 # tools/magym-live/ changes.
 on:
   push:
-    paths: ['tools/magym-live/**', '.github/workflows/magym-live.yml']
+    # source.sha only names the team's newest commit (magym-live-follow.yml); the bake on Vercel checks it
+    paths: ['tools/magym-live/**', '!tools/magym-live/source.sha', '.github/workflows/magym-live.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,7 @@ jobs:
           git init -q /tmp/src && git -C /tmp/src fetch -q --depth=2 "https://github.com/$repo" main
           echo "MAIN=$(git -C /tmp/src rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
           docker build --build-arg BAKE_SHA="$(git -C /tmp/src rev-parse FETCH_HEAD~1)" \
-            --build-arg CACHE_BUST="${{ github.run_id }}" -f tools/magym-live/Dockerfile.vercel -t live tools/magym-live
+            -f tools/magym-live/Dockerfile.vercel -t live tools/magym-live
 
       - name: Start with 2 GB of memory, as on Vercel
         run: docker run -d --name live --user 1000 --memory 2g -p 7860:7860 -e POLL_SECONDS=5 live

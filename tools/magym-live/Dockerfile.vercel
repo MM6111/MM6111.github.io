@@ -28,11 +28,13 @@ USER 1000
 ENV HOME=/home/user PORT=7860
 WORKDIR /opt/live
 
-# Build the newest commit and its database into the image, so a start only has to boot.
-# A cached rebuild can hold an older commit; live.py moves to the newest one right after start.
-# BAKE_SHA bakes a given commit instead (the check workflow uses it to test an update).
-ARG CACHE_BUST=0 BAKE_SHA=
-RUN BAKE_SHA="$BAKE_SHA" MSSQL_SA_PASSWORD="$(cat /opt/live/sa_password)" /opt/venv/bin/python live.py --bake
+# Build the team's commit named in source.sha and its database into the image, so a start
+# only has to boot, already on the newest version. The workflow magym-live-follow.yml writes
+# source.sha and redeploys whenever the team pushes; copying it here makes exactly that change
+# rebuild this layer. BAKE_SHA bakes a given commit instead (the check workflow tests an update).
+COPY source.sha /opt/live/
+ARG BAKE_SHA=
+RUN BAKE_SHA="${BAKE_SHA:-$(cat /opt/live/source.sha)}" MSSQL_SA_PASSWORD="$(cat /opt/live/sa_password)" /opt/venv/bin/python live.py --bake
 
 EXPOSE 7860
 CMD ["sh", "-c", "MSSQL_SA_PASSWORD=\"$(cat /opt/live/sa_password)\" exec /opt/venv/bin/python live.py"]
