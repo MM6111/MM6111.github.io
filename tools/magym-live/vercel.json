@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/", "missing": [{ "type": "header", "key": "cookie" }], "destination": "/__anon/" },
+    { "source": "/login/:role", "missing": [{ "type": "header", "key": "cookie" }], "destination": "/__anon/login/:role" },
+    { "source": "/register/:role", "missing": [{ "type": "header", "key": "cookie" }], "destination": "/__anon/register/:role" }
+  ]
+}

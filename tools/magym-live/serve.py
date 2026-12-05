@@ -97,13 +97,16 @@ def app(environ, start_response):
     if environ.get('HTTP_HOST', '').split(':')[0] in ('localhost', '127.0.0.1'):
         return flask_app(environ, start_response)
 
+    # vercel.json sends visitors without cookies (signed out, default language) to /__anon/...:
+    # they all get the same page, so Vercel's CDN keeps it under that address. The first page
+    # then opens at once even while the instance sleeps, and the CDN's background refresh wakes
+    # it. Visitors with cookies never reach /__anon, so they never get the shared copy.
+    # (Vary: Cookie would do the same, but Vercel's CDN does not cache responses that carry it.)
+    shareable = False
+    if path.startswith('/__anon/'):
+        path = environ['PATH_INFO'] = path[len('/__anon'):]
+        shareable = environ.get('REQUEST_METHOD') in ('GET', 'HEAD') and not environ.get('HTTP_COOKIE')
     static = path.startswith('/static/')
-    # A visitor without cookies (signed out, default language) gets the same page as every
-    # other such visitor, so Vercel's CDN may keep it: the first page then opens at once,
-    # even while the instance is still asleep, and the CDN fetches a fresh copy in the
-    # background, which also wakes the instance. Vary: Cookie keeps everyone else off it.
-    shareable = (environ.get('REQUEST_METHOD') in ('GET', 'HEAD') and not static
-                 and not environ.get('HTTP_COOKIE'))
     # Only when the asked-for version is this instance's file: during an update another
     # instance may still hold the old one, which must not be kept under the new address.
     versioned = static and 'v=' in environ.get('QUERY_STRING', '') and parse_qs(environ.get('QUERY_STRING', '')).get('v') == [file_hash(path[len('/static/'):])]
@@ -120,8 +123,7 @@ def app(environ, start_response):
         names = {k.lower() for k, _ in headers}
         if (shareable and status.startswith('200') and 'set-cookie' not in names
                 and dict((k.lower(), v) for k, v in headers).get('content-type', '').startswith('text/html')):
-            if 'vary' not in names:
-                headers.append(('Vary', 'Cookie'))
+            headers = [(k, v) for k, v in headers if k.lower() != 'vary']
             headers.append(('Vercel-CDN-Cache-Control', 's-maxage=60, stale-while-revalidate=31536000'))
         return start_response(status, headers, exc_info)
     return flask_app(environ, start)

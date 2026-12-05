@@ -105,12 +105,16 @@ def check_cache():
         r = urllib.request.urlopen(urllib.request.Request(BASE + path, headers={'Host': 'magym-live.vercel.app'}), timeout=30)
         if want not in r.headers.get('Cache-Control', ''):
             problems.append(f'{path}: Cache-Control {r.headers.get("Cache-Control")!r}, expected {want}')
-    # pages for visitors without cookies may be kept by the CDN; with a cookie, never
-    for cookie, want in (('', True), ('magym_lang=ar', False)):
-        req = urllib.request.Request(BASE + '/', headers={'Host': 'magym-live.vercel.app', **({'Cookie': cookie} if cookie else {})})
+    # /__anon/ (where vercel.json sends visitors without cookies) may be kept by the CDN and is
+    # the landing page; with a cookie, or at the plain address, never
+    for path, cookie, want in (('/__anon/', '', True), ('/__anon/', 'magym_lang=ar', False), ('/', '', False)):
+        req = urllib.request.Request(BASE + path, headers={'Host': 'magym-live.vercel.app', **({'Cookie': cookie} if cookie else {})})
         r = urllib.request.urlopen(req, timeout=30)
-        if bool(r.headers.get('Vercel-CDN-Cache-Control')) != want or 'Cookie' not in r.headers.get('Vary', ''):
-            problems.append(f'/ with cookie {cookie!r}: Vercel-CDN-Cache-Control {r.headers.get("Vercel-CDN-Cache-Control")!r}, Vary {r.headers.get("Vary")!r}')
+        body = r.read().decode('utf-8', 'replace')
+        if bool(r.headers.get('Vercel-CDN-Cache-Control')) != want or '<html' not in body:
+            problems.append(f'{path} with cookie {cookie!r}: Vercel-CDN-Cache-Control {r.headers.get("Vercel-CDN-Cache-Control")!r}')
+        if cookie and 'dir="rtl"' not in body:
+            problems.append(f'{path} with the Arabic cookie did not render Arabic')
     if get(opener(), '/__wake')[0] != 204:
         problems.append('/__wake did not answer 204')
 
