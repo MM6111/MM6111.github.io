@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-u9X6298lwIrBiBD2zvSpXsrzJjV1GDJKCMIsBmnvK3Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com https://magym-live.vercel.app; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | Mohamed Mostafa Hassan</title>
 <meta name="description" content="Page not found.">
@@ -119,7 +119,7 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
       headers: { Accept: 'application/vnd.github+json' }
     });
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    const repos = (await res.json()).map(r => ({
+    const repos = (await res.json()).filter(r => /^https:\/\/github\.com\//.test(r.html_url)).map(r => ({
       name: r.name, url: r.html_url, description: r.description,
       language: r.language === 'TSQL' ? 'T-SQL' : r.language, pushed: r.pushed_at, fork: r.fork
     }));

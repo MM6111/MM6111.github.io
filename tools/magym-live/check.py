@@ -5,7 +5,7 @@
 2. Every role signs in with a seed account and opens every page it can reach by links;
    no page may fail with a server error.
 3. Static files are linked as /static/...?v=<hash> and cached for a year on the public site,
-   and /__wake answers.
+   and /__wake answers. On the public site, requests that change data from other sites are refused.
 4. Prints how fast the container started and how fast the landing page answers.
 
     python check.py <sha of main>
@@ -119,6 +119,24 @@ def check_cache():
         problems.append('/__wake did not answer 204')
 
 
+def check_security():
+    """On the public site a sign-in started by another site is refused, the app's own goes through,
+    and every answer says only the portfolio may frame it."""
+    role, user, password = ACCOUNTS[-1]
+    form = urllib.parse.urlencode({'username': user, 'password': password}).encode()
+    for headers, want in (({'Sec-Fetch-Site': 'cross-site', 'Origin': 'https://evil.example'}, 403),
+                          ({'Origin': 'https://evil.example'}, 403),
+                          ({'Sec-Fetch-Site': 'same-origin', 'Origin': 'https://magym-live.vercel.app'}, 200)):
+        req = urllib.request.Request(BASE + f'/login/{role}', data=form, headers={'Host': 'magym-live.vercel.app', **headers})
+        try:
+            r = opener().open(req, timeout=30)
+            status, csp = r.status, r.headers.get('Content-Security-Policy', '')
+        except urllib.error.HTTPError as e:
+            status, csp = e.code, e.headers.get('Content-Security-Policy', '')
+        if status != want or 'frame-ancestors' not in csp:
+            problems.append(f'sign-in with {headers}: {status} (expected {want}), CSP {csp!r}')
+
+
 def check_update(main_sha):
     """Four clients hit the site nonstop while the container moves to main; every answer must be 200."""
     done, results = threading.Event(), []
@@ -189,6 +207,7 @@ check_update(sys.argv[1])
 memory('after update')
 check_pages()
 check_cache()
+check_security()
 memory('after pages')
 check_speed()
 for p in problems[:20]:

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FS3uNuEZWZVmdKWkiZ+/5UhiCLO1szPVPjbuipfU5Yk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com https://magym-live.vercel.app; base-uri 'none'; form-action 'none'; frame-src https://magym-live.vercel.app">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mishwar - Live app</title>
 <meta name="description" content="Use Mishwar, the delivery platform from the German University in Cairo, live in your browser: the team's Flask app on its SQL Server database.">
@@ -27,6 +27,12 @@ var APP = 'https://magym-live.vercel.app/';
 var ua = navigator.userAgent;
 if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
     || (/Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\/|Firefox\//.test(ua))) location.replace(APP);
+// Hide "Starting…" once the app paints (load does not bubble, so listen while capturing).
+document.addEventListener('load', function (e) {
+  if (e.target.tagName !== 'IFRAME') return;
+  var s = document.querySelector('.starting'); if (s) s.remove();
+  e.target.style.background = '#fff';
+}, true);
 </script>
 <style>
 html, body { margin: 0; height: 100%; background: #1e1e1e; overflow: hidden; -webkit-text-size-adjust: 100%; }
@@ -42,6 +48,8 @@ iframe { position: fixed; top: 32px; left: 0; width: 100%; height: calc(100% - 3
 <body>
 <nav class="topbar" aria-label="Site"><a href="/projects/mishwar/">← Back to Mishwar</a><a href="https://magym-live.vercel.app/" target="_top">Open on its own ↗</a></nav>
 <p class="starting" role="status">Starting Mishwar…<small>The app sleeps when nobody uses it; waking it takes a few seconds.</small></p>
-<iframe src="https://magym-live.vercel.app/" title="Mishwar web app" allow="clipboard-write" onload="document.querySelector('.starting')?.remove(); this.style.background = '#fff'"></iframe>
+<!-- sandbox: the app follows the team's commits by itself, so it may not navigate or redirect this page -->
+<iframe src="https://magym-live.vercel.app/" title="Mishwar web app" allow="clipboard-write" referrerpolicy="no-referrer"
+  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </body>
 </html>

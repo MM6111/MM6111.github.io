@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false  # this job builds and runs the team's code; it pushes nothing
 
       - name: Build, one commit behind the project so the check can watch an update
         run: |

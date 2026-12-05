@@ -82,6 +82,29 @@ def embeddable(v):
     return SAMESITE.sub('', v) + '; SameSite=None; Secure; Partitioned'
 
 
+# SameSite=None cookies go along with requests that other sites start, and the project has no
+# CSRF tokens, so a form or fetch from another site could act as the signed-in visitor.
+# Browsers say where a request comes from (Sec-Fetch-Site, Origin); only same-origin may change things.
+def same_origin(environ):
+    if environ.get('REQUEST_METHOD') in ('GET', 'HEAD', 'OPTIONS'):
+        return True
+    site, origin = environ.get('HTTP_SEC_FETCH_SITE'), environ.get('HTTP_ORIGIN')
+    if site:
+        return site == 'same-origin'
+    if origin:
+        hosts = {environ.get('HTTP_HOST'), environ.get('HTTP_X_FORWARDED_HOST')}
+        return origin.startswith('https://') and origin[len('https://'):] in hosts
+    return True  # not a browser, so no visitor's cookies to misuse
+
+
+# Only the portfolio may frame the app; nosniff and the referrer policy cost nothing.
+SECURITY_HEADERS = [
+    ('Content-Security-Policy', "frame-ancestors 'self' https://mm6111.github.io"),
+    ('X-Content-Type-Options', 'nosniff'),
+    ('Referrer-Policy', 'strict-origin-when-cross-origin'),
+]
+
+
 def app(environ, start_response):
     path = environ.get('PATH_INFO', '')
     if path == '/__wake':
@@ -96,6 +119,9 @@ def app(environ, start_response):
     # Plain cookies for the local checks (http://localhost); frame-friendly ones on the public https site.
     if environ.get('HTTP_HOST', '').split(':')[0] in ('localhost', '127.0.0.1'):
         return flask_app(environ, start_response)
+    if not same_origin(environ):
+        start_response('403 Forbidden', [('Content-Type', 'text/plain'), ('Cache-Control', 'no-store')] + SECURITY_HEADERS)
+        return [b'Requests that change data must come from the app itself.']
 
     # vercel.json sends visitors without cookies (signed out, default language) to /__anon/...:
     # they all get the same page, so Vercel's CDN keeps it under that address. The first page
@@ -112,7 +138,7 @@ def app(environ, start_response):
     versioned = static and 'v=' in environ.get('QUERY_STRING', '') and parse_qs(environ.get('QUERY_STRING', '')).get('v') == [file_hash(path[len('/static/'):])]
 
     def start(status, headers, exc_info=None):
-        headers = [(k, embeddable(v) if k.lower() == 'set-cookie' else v) for k, v in headers]
+        headers = [(k, embeddable(v) if k.lower() == 'set-cookie' else v) for k, v in headers] + SECURITY_HEADERS
         if static and status.startswith('200'):
             # Versioned files (?v=<hash>) never change under their address: browsers and Vercel's
             # CDN keep them a year, so a visit asks the instance only for the page itself.

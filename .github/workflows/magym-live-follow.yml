@@ -25,7 +25,7 @@ jobs:
         run: |
           repo=$(sed -n "s/^REPO = os.environ.get('SOURCE_REPO', '\(.*\)')$/\1/p" tools/magym-live/live.py)
           sha=$(git ls-remote "https://github.com/$repo" refs/heads/main | cut -f1)
-          test -n "$sha"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]  # only a commit id goes into the file and the commit message
           if [ "$sha" = "$(cat tools/magym-live/source.sha)" ]; then echo "already on $sha"; exit 0; fi
           echo "$sha" > tools/magym-live/source.sha
           git config user.name 'github-actions[bot]'

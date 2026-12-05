@@ -2,7 +2,7 @@
 let enginePromise;
 async function engine(){
  if(!enginePromise)enginePromise=(async()=>{
-  importScripts('https://cdn.jsdelivr.net/npm/swipl-wasm@8.1.4/dist/swipl/swipl-bundle.js');
+  importScripts('vendor/swipl-bundle.js'); // swipl-wasm 8.1.4 from npm, served here rather than from a CDN
   const swipl=await SWIPL({arguments:['-q'],print:()=>{},printErr:()=>{}});
   const response=await fetch(new URL('original/48.pl',self.location.href));
   if(!response.ok)throw Error('The original Prolog source could not be loaded.');

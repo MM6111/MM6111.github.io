@@ -13,3 +13,5 @@ Plain HTML, CSS and a little JavaScript, served by GitHub Pages from `main`. No 
 - `cv/` holds the CV linked from the site. Replace the PDF with a new one under the same name to update it.
 
 To change the styles or script, edit `assets/site.css` or `assets/site.js`, then run `python3 tools/inline.py` to copy them into every page.
+
+Every page carries a Content-Security-Policy `<meta>` that `tools/inline.py` writes: only the site's own files and the inline scripts it hashed may run. After editing any inline `<script>` (or adding a page, or a new outside address a page loads from), run `python3 tools/inline.py` again, or the browser blocks that script. Inline `on...=` attributes are not allowed; attach listeners in a script instead. The Prolog engine of the demo is served from `projects/restaurant-planner/demo/vendor/` (swipl-wasm 8.1.4 from npm, BSD-2-Clause), not from a CDN.

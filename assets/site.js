@@ -54,7 +54,7 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
       headers: { Accept: 'application/vnd.github+json' }
     });
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    const repos = (await res.json()).map(r => ({
+    const repos = (await res.json()).filter(r => /^https:\/\/github\.com\//.test(r.html_url)).map(r => ({
       name: r.name, url: r.html_url, description: r.description,
       language: r.language === 'TSQL' ? 'T-SQL' : r.language, pushed: r.pushed_at, fork: r.fork
     }));
