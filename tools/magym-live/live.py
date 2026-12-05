@@ -65,20 +65,21 @@ def connect(database='master'):
 # ---------- SQL Server ----------
 
 def start_sql_server():
+    started = time.time()
     proc = subprocess.Popen(['/opt/mssql/bin/sqlservr'], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-    for _ in range(180):
+    while time.time() - started < 180:
         if proc.poll() is not None:
             sys.exit(f'SQL Server stopped with code {proc.returncode}')
         try:
             conn = connect()
         except pyodbc.Error:
-            time.sleep(1)
+            time.sleep(0.1)  # a visitor may be waiting: notice it is up within a tenth of a second
             continue
         # The data is small; capping the buffer pool keeps SQL Server and the web app inside 2 GB.
         run_batch(conn, "EXEC sp_configure 'show advanced options', 1; RECONFIGURE; "
                         "EXEC sp_configure 'max server memory (MB)', 384; RECONFIGURE;")
         conn.close()
-        log('SQL Server is up')
+        log(f'SQL Server is up after {time.time() - started:.1f} s')
         return proc
     sys.exit('SQL Server did not start in 3 minutes')
 

@@ -8,9 +8,11 @@ Three things differ from running the project on a laptop, all without touching i
   third-party cookies), so the sign-in session and language choice stay remembered there; and
 - a connection to SQL Server waits up to 30 seconds for it: live.py starts the app while SQL Server
   is still booting, and restarts SQL Server after an update.
-Two more additions, outside the project's code: every url_for('static', ...) gets ?v=<hash of the file>,
+Three more additions, outside the project's code: every url_for('static', ...) gets ?v=<hash of the file>,
 so browsers and Vercel's CDN keep those files for a year and a changed file is fetched at once
-under its new address; and /__wake answers 204, so the portfolio can start a sleeping instance early.
+under its new address; pages for visitors without cookies are kept by Vercel's CDN (served at
+once, refreshed in the background); and /__wake answers 204, so the portfolio can start a
+sleeping instance early.
 """
 import hashlib
 import json
@@ -96,6 +98,12 @@ def app(environ, start_response):
         return flask_app(environ, start_response)
 
     static = path.startswith('/static/')
+    # A visitor without cookies (signed out, default language) gets the same page as every
+    # other such visitor, so Vercel's CDN may keep it: the first page then opens at once,
+    # even while the instance is still asleep, and the CDN fetches a fresh copy in the
+    # background, which also wakes the instance. Vary: Cookie keeps everyone else off it.
+    shareable = (environ.get('REQUEST_METHOD') in ('GET', 'HEAD') and not static
+                 and not environ.get('HTTP_COOKIE'))
     # Only when the asked-for version is this instance's file: during an update another
     # instance may still hold the old one, which must not be kept under the new address.
     versioned = static and 'v=' in environ.get('QUERY_STRING', '') and parse_qs(environ.get('QUERY_STRING', '')).get('v') == [file_hash(path[len('/static/'):])]
@@ -109,5 +117,11 @@ def app(environ, start_response):
             headers = [(k, v) for k, v in headers if k.lower() != 'cache-control']
             headers.append(('Cache-Control', 'public, max-age=31536000, immutable' if versioned
                             else 'public, max-age=300, s-maxage=300'))
+        names = {k.lower() for k, _ in headers}
+        if (shareable and status.startswith('200') and 'set-cookie' not in names
+                and dict((k.lower(), v) for k, v in headers).get('content-type', '').startswith('text/html')):
+            if 'vary' not in names:
+                headers.append(('Vary', 'Cookie'))
+            headers.append(('Vercel-CDN-Cache-Control', 's-maxage=60, stale-while-revalidate=31536000'))
         return start_response(status, headers, exc_info)
     return flask_app(environ, start)

@@ -21,6 +21,8 @@
 <script>
 // The app runs on Vercel and follows the team's GitHub repository by itself.
 var APP = 'https://magym-live.vercel.app/';
+// The first page may come from Vercel's cache at once; this makes sure the app itself starts too.
+fetch(APP + '__wake', { mode: 'no-cors', cache: 'no-store' }).catch(function () {});
 // shortcut: WebKit (Safari, and every browser on iPhone and iPad) keeps no cookies for a framed
 // site from another domain, so sign-in would not stick in the frame; open the app itself there.
 // Drop this once WebKit keeps partitioned cookies.
