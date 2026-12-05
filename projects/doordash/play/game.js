@@ -126,8 +126,6 @@ class GameView {
 			setProp(bgImageView.node, 'ty', shiftY);
 		});
 
-		// The music and its mute button are left out of the browser version on request.
-
 		const allButtons = vbox(30, 'center');
 		const scarerAndLaugherButtons = hbox(30, 'center');
 

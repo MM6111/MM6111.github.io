@@ -4,10 +4,9 @@
 
 Copies the three CSV files verbatim into data.js, and re-encodes every image in
 src/resources as WebP at no more than three times the largest size the game ever
-draws it (sharp on high-DPI screens, a fraction of the download). The music and
-the mute button's icons are left out: the browser version has no music, on
-request. Natural image sizes are recorded so layout matches JavaFX's ImageView
-sizing before images arrive.
+draws it (sharp on high-DPI screens, a fraction of the download). Only the
+images the browser version shows are copied. Natural image sizes are recorded
+so layout matches JavaFX's ImageView sizing before images arrive.
 """
 import json
 import pathlib
@@ -45,7 +44,7 @@ for path in sorted(res.rglob("*")):
     if path.suffix.lower() not in (".png", ".jpeg", ".jpg"):
         continue
     rel = path.relative_to(res).as_posix()
-    if rel in ("mute-icon.png", "unmute-icon.png"):
+    if rel in ("mute-icon.png", "unmute-icon.png"):  # not shown in the browser version
         continue
     im = Image.open(path)
     w, h = im.size

@@ -8,7 +8,7 @@ CARDS = {
  'home':  ('', 'Mohamed Mostafa<br>Hassan', 'Computer Science and Engineering student at the German University in Cairo', 'Java · Python · SQL · AI and data science'),
  'magym': ('Project', 'Mishwar', 'A multi-vendor delivery platform: one basket, a part and a rider for each shop', 'SQL Server · T-SQL · Python · Flask'),
  'magym-live': ('Live app', 'Mishwar', 'Try the delivery platform in your browser, on its own SQL Server database', 'SQL Server · T-SQL · Python · Flask'),
- 'doordash': ('Project', 'DooRDasH', 'A two-player board game in Java with a JavaFX interface and 165 JUnit tests', 'Java · JavaFX · JUnit'),
+ 'doordash': ('Project', 'DooRDasH', 'A two-player board game in Java and JavaFX, built by a team of four', 'Java · JavaFX · Maven'),
  'doordash-play': ('Play in the browser', 'DooRDasH', 'The two-player board game, ported line by line from Java to JavaScript', 'Java · JavaFX · JavaScript'),
  'restaurant': ('Project', 'Restaurant Planning System', 'Reservations in Prolog, supplies and expenses in Haskell', 'Prolog · Haskell'),
  'restaurant-demo': ('Live demo', 'Restaurant Planning System', 'The original Prolog scheduler, running in your browser', 'Prolog · Haskell · WebAssembly'),
