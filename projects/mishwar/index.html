@@ -254,7 +254,7 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
   if (!('IntersectionObserver' in window)) return wake();
   const io = new IntersectionObserver(entries => {
     if (entries.some(e => e.isIntersecting)) { io.disconnect(); wake(); }
-  });
+  }, { rootMargin: '300px' });  // a link just below the fold counts too: every second helps
   links.forEach(a => io.observe(a));
 })();
 </script>
