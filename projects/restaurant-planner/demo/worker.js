@@ -1,8 +1,17 @@
 /* Runs the unchanged Prolog submission away from the page's UI thread. */
+// swipl-wasm 8.1.4 from jsDelivr (fast, cached a year), run only if it is byte for byte the npm release.
+const ENGINE='https://cdn.jsdelivr.net/npm/swipl-wasm@8.1.4/dist/swipl/swipl-bundle.js';
+const ENGINE_INTEGRITY='sha256-WRZ5LEY71Xul0oaYieUx0BpL+MBnoQlZDWrO/0dnvMA='; // the browser refuses any other bytes
+async function loadEngine(){
+ const response=await fetch(ENGINE,{integrity:ENGINE_INTEGRITY}).catch(()=>({ok:false}));
+ if(!response.ok)throw Error('The Prolog engine could not load. Check your connection and retry.');
+ const url=URL.createObjectURL(new Blob([await response.arrayBuffer()],{type:'text/javascript'}));
+ try{importScripts(url);}finally{URL.revokeObjectURL(url);}
+}
 let enginePromise;
 async function engine(){
  if(!enginePromise)enginePromise=(async()=>{
-  importScripts('vendor/swipl-bundle.js'); // swipl-wasm 8.1.4 from npm, served here rather than from a CDN
+  await loadEngine();
   const swipl=await SWIPL({arguments:['-q'],print:()=>{},printErr:()=>{}});
   const response=await fetch(new URL('original/48.pl',self.location.href));
   if(!response.ok)throw Error('The original Prolog source could not be loaded.');
