@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAGYM Logistics | Mohamed Mostafa Hassan</title>
-<meta name="description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. German University in Cairo.">
+<title>Mishwar (formerly MAGYM Logistics) | Mohamed Mostafa Hassan</title>
+<meta name="description" content="Mishwar (formerly MAGYM Logistics), a multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. German University in Cairo.">
 <link rel="canonical" href="https://mm6111.github.io/projects/magym-logistics/">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
-<meta property="og:title" content="MAGYM Logistics">
-<meta property="og:description" content="A multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. German University in Cairo.">
+<meta property="og:title" content="Mishwar, formerly MAGYM Logistics">
+<meta property="og:description" content="Mishwar (formerly MAGYM Logistics), a multi-vendor delivery platform: EERD, a 25-table SQL Server database and a Flask web app. German University in Cairo.">
 <meta property="og:url" content="https://mm6111.github.io/projects/magym-logistics/">
 <meta property="og:image" content="https://mm6111.github.io/assets/og/magym.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MAGYM Logistics: a multi-vendor delivery platform. SQL Server, T-SQL, Python, Flask.">
+<meta property="og:image:alt" content="Mishwar, formerly MAGYM Logistics: a multi-vendor delivery platform. SQL Server, T-SQL, Python, Flask.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 460 460%22%3E%3Crect width=%22460%22 height=%22460%22/%3E%3Cpath fill=%22%23fff%22 d=%22M64 200L107 180V287H64ZM123 180H166V287H123ZM181 180H196Q224 180 224 208V287H181ZM251 180H295V287H251ZM310 180H354V287H310ZM368 180H380Q412 180 412 210V264L368 286Z%22/%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/108238541?v=4&amp;s=180">
@@ -40,8 +40,8 @@
 <section class="case-hero">
   <div class="wrap">
     <a class="back" href="/#projects">All projects</a>
-    <h1>MAGYM Logistics</h1>
-    <p class="lede">A delivery platform for local restaurants and pharmacies. One cart can hold items from several shops, and checkout splits it into a suborder for each one.</p>
+    <h1>Mishwar</h1>
+    <p class="lede">A delivery platform for local restaurants and pharmacies. One basket can hold items from several shops, and checkout splits it into a part for each one, with its own rider. Built as MAGYM Logistics; the team renamed the app Mishwar (<span lang="ar" dir="rtl">مشوار</span>, Egyptian Arabic for an errand or a trip) in December 2026.</p>
     <dl class="facts"><div><dt>When</dt><dd>Sep to Dec 2026</dd></div><div><dt>University</dt><dd>German University in Cairo</dd></div><div><dt>Database</dt><dd>25 tables, 8 views</dd></div><div><dt>Tests</dt><dd>108 of 108 public</dd></div></dl>
     <div class="actions"><a class="btn btn-solid" href="/projects/magym-logistics/live/">Try the live app</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics">Code on GitHub</a><a class="btn btn-line" href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms1/eerd.pdf">EERD (PDF)</a></div>
   </div>
@@ -62,7 +62,7 @@
       <p>We modelled the platform as an enhanced entity-relationship diagram, then mapped it to a relational schema of 25 relations. I worked on the EERD.</p>
     </div>
     <figure>
-      <div class="shot cut"><img src="/assets/img/magym-eerd.webp" srcset="/assets/img/magym-eerd-750.webp 750w, /assets/img/magym-eerd.webp 1500w" sizes="(max-width: 1180px) 92vw, 1084px" loading="lazy" decoding="async" alt="MAGYM Logistics EERD: the user hierarchy (admin, partner, rider, customer), the business hierarchy (restaurant, pharmacy), and carts, orders, suborders, payments, deliveries, feedback, zones and vouchers." width="1500" height="1209"></div>
+      <div class="shot cut"><img src="/assets/img/magym-eerd.webp" srcset="/assets/img/magym-eerd-750.webp 750w, /assets/img/magym-eerd.webp 1500w" sizes="(max-width: 1180px) 92vw, 1084px" loading="lazy" decoding="async" alt="Mishwar (MAGYM Logistics) EERD: the user hierarchy (admin, partner, rider, customer), the business hierarchy (restaurant, pharmacy), and carts, orders, suborders, payments, deliveries, feedback, zones and vouchers." width="1500" height="1209"></div>
       <figcaption>The full diagram is in the repository as <a href="https://github.com/MM6111/magym-logistics/blob/main/milestones/ms1/eerd.pdf">a PDF</a> and as an editable draw.io file.</figcaption>
     </figure>
     <div class="prose">
@@ -84,7 +84,16 @@
         <li><strong>Riders</strong> see their deliveries and performance.</li>
         <li><strong>Customers</strong> browse shops, save favourites and addresses, check out a split cart, and follow their orders.</li>
       </ul>
-      <p>The interface works in English and Egyptian Arabic, with right-to-left layout for Arabic.</p>
+      <p>The interface works in English and Egyptian Arabic, with right-to-left layout for Arabic, and in day and night themes with two colour palettes.</p>
+      <p>In December 2026 the team renamed the app Mishwar, gave it a new cream, pistachio and burgundy design with a shopping-basket logo, and added:</p>
+      <ul>
+        <li>Search that opens any page or action from the keyboard (K, Ctrl+K or /), on every role's pages.</li>
+        <li>A short tour on a first visit, and installing the site as an app with an offline page.</li>
+        <li>Live updates as each part of a customer's order moves on, and a printable receipt for delivered orders.</li>
+        <li>Mishwar Bolt, a help assistant for customers (not AI) that answers from their own orders: where an order is, cancelling, rating, vouchers and whether a shop is open.</li>
+        <li>An apology and clear options when an order runs more than two hours late.</li>
+        <li>CSV downloads of every report, nearby shops and vouchers on the customer home page, and the products that need attention on the partner home page.</li>
+      </ul>
       <p>I built the admin's zone and insight pages:</p>
       <ul>
         <li>A platform health dashboard on the admin home page that flags any order whose totals do not add up.</li>

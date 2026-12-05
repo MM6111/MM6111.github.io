@@ -1,6 +1,6 @@
 name: MAGYM screenshot
 
-# Takes a fresh screenshot of the live MAGYM app for the home page's MAGYM tab
+# Takes a fresh screenshot of the live Mishwar app (formerly MAGYM Logistics) for its home page tab
 # (tools/magym-shot/shot.py) and commits it. Run it from the Actions tab when the
 # app's look changes.
 on:
@@ -26,5 +26,5 @@ jobs:
           git add assets/img/magym-app.webp assets/img/magym-app-720.webp
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m 'Update the MAGYM app screenshot'
+            commit -q -m 'Update the Mishwar app screenshot'
           git pull -q --rebase && git push -q
