@@ -255,9 +255,34 @@ pre:focus-visible { outline-color: var(--black); }
 .visual pre:focus-visible { outline-color: var(--white); outline-offset: -8px; }
 .next { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-top: 2px solid var(--black); padding-top: 24px; margin-top: 80px; font-weight: 650; }
 
+/* Case study pages: a large first picture, grids of screenshots, and the order-flow figure */
+.lead-shot { margin: 0 0 clamp(56px, 8vw, 96px); }
+.case-fig { margin: 32px 0 0; }
+.prose h3 { font-size: 1.2rem; font-weight: 700; margin: 32px 0 8px; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(24px, 3vw, 40px); margin: 32px 0 0; }
+.gallery figure { margin: 0; }
+.gallery figcaption strong { color: var(--black); font-weight: 700; }
+.after-gallery { margin-top: 64px; }
+.flow { margin: 32px 0 0; background: var(--black); color: var(--white); padding: clamp(24px, 4vw, 40px); display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) 48px minmax(0, 2.6fr); gap: 14px; align-items: center; }
+.flow-node { border: 1.5px solid var(--white); padding: 12px 14px; line-height: 1.3; }
+.flow-k { display: block; color: var(--grey-on-black); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.flow-node b { font-weight: 650; }
+.flow-node ul { list-style: none; margin: 10px 0 0; padding: 0; color: var(--grey-on-black); font-size: .875rem; }
+.flow-to { position: relative; height: 2px; background: var(--white); margin-right: 8px; }
+.flow-to::after { content: ""; position: absolute; right: -8px; top: -5px; border: 6px solid transparent; border-left: 9px solid var(--white); border-right: 0; }
+.flow-parts { display: grid; gap: 14px; }
+.flow-part { display: grid; grid-template-columns: minmax(0, 1.4fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr); gap: 10px; align-items: center; }
+
+@media (max-width: 1023px) {
+  /* the order flow runs top to bottom; each part keeps its row */
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow > .flow-to { width: 2px; height: 24px; justify-self: center; margin: 0 0 8px; }
+  .flow > .flow-to::after { right: auto; top: auto; bottom: -8px; left: -5px; border: 6px solid transparent; border-top: 9px solid var(--white); border-bottom: 0; }
+}
 @media (max-width: 860px) {
   .hero-text, .rows > li, .split, .repos, .ed, .sec-head, .panel { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   /* swipe row on phones */
@@ -268,6 +293,11 @@ pre:focus-visible { outline-color: var(--black); }
   .site-head .wrap { flex-direction: column; align-items: flex-start; padding-block: 16px; min-height: 0; gap: 12px; }
   .foot-base { flex-direction: column; align-items: flex-start; }
   :root { --chamfer: 18px; }
+  .flow { padding: 20px 16px; }
+  .flow-part { grid-template-columns: minmax(0, 1.4fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr); gap: 6px; font-size: .875rem; }
+  .flow-part .flow-node { padding: 8px; }
+  .flow-part .flow-to { margin-right: 6px; }
+  .flow-part .flow-to::after { right: -7px; top: -4px; border-width: 5px; border-left-width: 7px; }
 }
 @media print {
   .site-head, .hero .actions, .site-foot .foot-links { display: none; }
