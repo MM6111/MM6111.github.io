@@ -180,12 +180,9 @@ public void onLand(Monster landingMonster, Monster opponentMonster) {
       </figure>
       <p>Moves the rules forbid, such as landing on the other player or a power-up without enough energy, are custom exceptions; the controller catches them and shows a message instead of changing the game. A badly formed data file fails with its own exception when the game loads. JUnit tests check the engine on Windows, macOS and Linux on every push.</p>
 
-      <h2>In the browser</h2>
-      <p><a href="/projects/doordash/play/">The browser version</a> is the same game without installing Java. Its engine is a line-by-line JavaScript port of the Java classes, checked against the Java engine over 3,000 complete games, and its screens were checked against the JavaFX ones move by move.</p>
-
       <h2>Try it</h2>
-      <p><a href="/projects/doordash/play/">Play in the browser</a>, two players taking turns at one keyboard. The game keeps the test keys from the original: <code>W</code> moves the current monster to cell 99 and <code>E</code> adds 500 energy, a quick way to see the end of a game.</p>
-      <p>To run the Java version, install JDK 21, download <a href="https://github.com/MM6111/doordash-board-game">the repository</a>, and from the folder with <code>pom.xml</code> run <code>.\mvnw.cmd javafx:run</code> on Windows or <code>sh ./mvnw javafx:run</code> on macOS and Linux. The Maven wrapper downloads Maven and JavaFX on the first run.</p>
+      <p><a href="/projects/doordash/play/">Play it in the browser</a>, with no Java to install: two players take turns at one keyboard. Its engine is a line-by-line JavaScript port of the Java classes, checked against the Java engine over 3,000 complete games, and its screens match the JavaFX ones move by move. To see the end quickly, use the original’s test keys: <code>W</code> moves the current monster to cell 99 and <code>E</code> adds 500 energy.</p>
+      <p>To run the Java version, install JDK 21 and, from <a href="https://github.com/MM6111/doordash-board-game">the repository</a>’s folder, run <code>.\mvnw.cmd javafx:run</code> on Windows or <code>sh ./mvnw javafx:run</code> on macOS and Linux. Maven and JavaFX download on the first run.</p>
       <p style="color:var(--grey)">An educational project inspired by <i>Monsters, Inc.</i> Characters and images belong to their owners.</p>
 
       <nav class="next" aria-label="More projects"><a href="/projects/mishwar/">Mishwar</a><a href="/projects/restaurant-planner/">Restaurant Planning System</a></nav>
