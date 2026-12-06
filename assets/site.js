@@ -22,13 +22,23 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
     });
     if (focus) { tab.focus(); tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   };
+  // A view transition animates the switch (site.css says how); without one, or with reduced motion, it is instant.
+  const pick = (tab, focus) => {
+    if (tab.getAttribute('aria-selected') === 'true') return;
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) select(tab, focus);
+    else {
+      const root = document.documentElement;
+      root.classList.add('vt-tab');
+      document.startViewTransition(() => select(tab, focus)).finished.finally(() => root.classList.remove('vt-tab'));
+    }
+  };
   tabs.forEach((t, i) => {
-    t.addEventListener('click', () => select(t));
+    t.addEventListener('click', () => pick(t));
     t.addEventListener('keydown', e => {
       const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (n === undefined) return;
       e.preventDefault();
-      select(tabs[(n + tabs.length) % tabs.length], true);
+      pick(tabs[(n + tabs.length) % tabs.length], true);
     });
   });
   select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);

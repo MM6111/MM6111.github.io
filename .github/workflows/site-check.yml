@@ -1,0 +1,45 @@
+name: Site check
+
+# On every change: the inlined site.css/site.js and the CSP hashes are current (tools/inline.py),
+# every same-site link works (tools/check_links.py), and Lighthouse keeps every page at 100 in
+# accessibility, best practices and SEO, and performance at 95 or more (shared runners are noisy,
+# so the median of three runs). Failing reports are attached to the run.
+on:
+  push:
+    paths-ignore: ['tools/magym-live/source.sha']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Inlined files and CSP hashes are current
+        run: |
+          python3 tools/inline.py
+          git diff --exit-code || { echo "::error::Run python3 tools/inline.py and commit what it changes"; exit 1; }
+
+      - name: Every same-site link works
+        run: python3 tools/check_links.py
+
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=tools/lighthouserc.json
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          if-no-files-found: ignore

@@ -2,13 +2,17 @@ name: Mishwar live app
 
 # Checks tools/magym-live/, the container Vercel runs behind
 # /projects/mishwar/live/ (Vercel project magym-live, root tools/magym-live).
-# The running app follows new commits of the team repository by itself; this runs only when
-# tools/magym-live/ changes.
+# Runs when tools/magym-live/ changes, and from magym-live-follow.yml before a new team commit
+# is pinned: the commit it checked comes back as the output `main`.
 on:
   push:
-    # source.sha only names the team's newest commit (magym-live-follow.yml); the bake on Vercel checks it
+    # source.sha only moves to a commit this check already passed (magym-live-follow.yml)
     paths: ['tools/magym-live/**', '!tools/magym-live/source.sha', '.github/workflows/magym-live.yml']
   workflow_dispatch:
+  workflow_call:
+    outputs:
+      main:
+        value: ${{ jobs.check.outputs.main }}
 
 permissions:
   contents: read
@@ -19,21 +23,26 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      main: ${{ steps.build.outputs.main }}
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false  # this job builds and runs the team's code; it pushes nothing
 
       - name: Build, one commit behind the project so the check can watch an update
+        id: build
         run: |
           repo=$(sed -n "s/^REPO = os.environ.get('SOURCE_REPO', '\(.*\)')$/\1/p" tools/magym-live/live.py)
           git init -q /tmp/src && git -C /tmp/src fetch -q --depth=2 "https://github.com/$repo" main
           echo "MAIN=$(git -C /tmp/src rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          echo "main=$(git -C /tmp/src rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
           docker build --build-arg BAKE_SHA="$(git -C /tmp/src rev-parse FETCH_HEAD~1)" \
             -f tools/magym-live/Dockerfile.vercel -t live tools/magym-live
 
       - name: Start with 2 GB of memory, as on Vercel
-        run: docker run -d --name live --user 1000 --memory 2g -p 7860:7860 -e POLL_SECONDS=5 live
+        # PIN_URL empty: follow the team's newest commit, the one under test, not the current pin
+        run: docker run -d --name live --user 1000 --memory 2g -p 7860:7860 -e POLL_SECONDS=5 -e PIN_URL= live
 
       - name: Check every page, the update and the speed
         run: python3 tools/magym-live/check.py "$MAIN"

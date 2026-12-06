@@ -1,7 +1,10 @@
-"""Runs the Mishwar web app for the portfolio and keeps it on the newest commit of the team repository,
-Adam-Ahmed1/magym-logistics.
+"""Runs the Mishwar web app for the portfolio and keeps it on the team commit the portfolio pins
+(tools/magym-live/source.sha), from the team repository, Adam-Ahmed1/magym-logistics.
 
-Starts SQL Server and gunicorn, then asks GitHub for the newest commit every POLL seconds.
+Starts SQL Server and gunicorn, then asks GitHub for the pinned commit every POLL seconds.
+magym-live-follow.yml moves the pin only after a new team commit passes check.py, so a broken
+push never reaches visitors. With PIN_URL set to empty it follows the team's newest commit
+instead (check.py tests updates that way).
 A new commit is built beside the running one: its code, its Python packages and a fresh
 database from the project's own SQL files. It replaces the running version only if the
 database builds without errors and the app answers; otherwise the running version stays.
@@ -29,6 +32,7 @@ import pyodbc
 REPO = os.environ.get('SOURCE_REPO', 'Adam-Ahmed1/magym-logistics')
 BRANCH = os.environ.get('SOURCE_BRANCH', 'main')
 POLL = int(os.environ.get('POLL_SECONDS', '20'))
+PIN_URL = os.environ.get('PIN_URL', 'https://raw.githubusercontent.com/MM6111/mm6111.github.io/main/tools/magym-live/source.sha')
 RETRY = 600
 PORT = os.environ.get('PORT', '7860')
 DATA = '/data'
@@ -155,6 +159,12 @@ def build_db(release, name):
 # ---------- code ----------
 
 def newest_sha():
+    if PIN_URL:
+        with urllib.request.urlopen(PIN_URL, timeout=30) as r:
+            sha = r.read().decode().strip()
+        if not re.fullmatch(r'[0-9a-f]{40}', sha):  # only a commit id may reach the download URL
+            raise RuntimeError(f'pin is not a commit id: {sha[:60]!r}')
+        return sha
     out = subprocess.run(['git', 'ls-remote', f'https://github.com/{REPO}', f'refs/heads/{BRANCH}'],
                          capture_output=True, text=True, timeout=30, check=True).stdout.split()
     if not out:

@@ -1,34 +1,61 @@
 name: Mishwar live follows the team
 
-# Keeps tools/magym-live/source.sha on the newest commit of the team repository.
-# Vercel (project magym-live, linked to this repository, root tools/magym-live) redeploys on
-# that push and bakes the commit into the image, so a sleeping instance wakes up already on the
-# newest version. Until the redeploy is live, running instances follow the commit by themselves.
+# Moves tools/magym-live/source.sha, the commit the live app runs, to the team's newest commit,
+# but only after magym-live.yml has checked that commit: every page of every role and a clean
+# update. A team push that breaks the app never reaches visitors; the last good commit stays.
+# Vercel (project magym-live, linked to this repository, root tools/magym-live) redeploys on the
+# pin's push and bakes the commit into the image; running instances read the pin themselves.
 on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: magym-live-follow
 
 jobs:
-  follow:
+  new:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.sha.outputs.changed }}
     steps:
       - uses: actions/checkout@v5
-
-      - name: Point source.sha at the team's newest commit
+        with:
+          persist-credentials: false
+      - id: sha
         run: |
           repo=$(sed -n "s/^REPO = os.environ.get('SOURCE_REPO', '\(.*\)')$/\1/p" tools/magym-live/live.py)
           sha=$(git ls-remote "https://github.com/$repo" refs/heads/main | cut -f1)
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]  # only a commit id goes into the file and the commit message
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           if [ "$sha" = "$(cat tools/magym-live/source.sha)" ]; then echo "already on $sha"; exit 0; fi
-          echo "$sha" > tools/magym-live/source.sha
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: new
+    if: needs.new.outputs.changed == 'true'
+    # shortcut: a broken team commit is checked again on every schedule until the team fixes it;
+    # free on a public repository, add a "failed" cache key if minutes ever matter.
+    uses: ./.github/workflows/magym-live.yml
+
+  pin:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pin the commit that passed
+        env:
+          SHA: ${{ needs.check.outputs.main }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]  # only a commit id goes into the file and the commit message
+          echo "$SHA" > tools/magym-live/source.sha
+          git diff --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -qam "Mishwar live: bake team commit ${sha:0:7}"
-          git push
+          git commit -qam "Mishwar live: pin checked team commit ${SHA:0:7}"
+          git pull -q --rebase && git push
