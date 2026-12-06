@@ -88,28 +88,35 @@ p { margin: 0 0 1em; }
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes appear { from { opacity: 0; } }
 
-/* Motion between pages and tabs: view transitions, so the browser animates snapshots on the compositor
-   and nothing loads or runs for it. Browsers without them simply switch at once. */
+/* Motion. Everything below animates only opacity and transform, which the browser runs on the compositor,
+   and none of it hides content: without support, or with reduced motion, the page is simply static. */
 @media (prefers-reduced-motion: no-preference) {
+  /* between pages: a view transition; the black header stays put while the page under it changes */
   @view-transition { navigation: auto; }
-  .site-head { view-transition-name: site-head; }  /* the black header stays put while the page under it changes */
+  .site-head { view-transition-name: site-head; }
   ::view-transition-old(root) { animation: page-out .14s ease-in both; }
   ::view-transition-new(root) { animation: page-in .4s cubic-bezier(.2, .8, .2, 1) .1s both; }
-  /* switching project tabs (site.js sets .vt-tab): the black, chamfered bar slides to the pressed tab
-     and only the panel changes; the rest of the page holds still */
-  .vt-tab .tab[aria-selected="true"] { view-transition-name: tab-on; }
-  .vt-tab .tab { transition: none; }  /* the old tab turns white at once, so only the sliding bar is black */
-  .vt-tab .panel:not([hidden]) { view-transition-name: panel; animation: none; }
-  .vt-tab::view-transition-old(root), .vt-tab::view-transition-new(root) { animation: none; }
-  .vt-tab::view-transition-group(*) { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-  .vt-tab::view-transition-old(panel) { animation: page-out .12s ease-in both; }
-  .vt-tab::view-transition-new(panel) { animation: page-in .34s cubic-bezier(.2, .8, .2, 1) .1s both; }
   /* a press answers at once */
   .btn { transition: background-color .2s, color .2s, transform .12s ease-out; }
-  .btn:active, .tab:active { transform: scale(.97); }
+  .btn:active { transform: scale(.97); }
+  /* switching project tabs: the panel's parts come in one after another (they start whenever a panel stops being hidden) */
+  .panel:not([hidden]) .panel-text > *, .panel:not([hidden]) > .visual { animation: settle .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 6) * 45ms); }
+  .panel-text > :nth-child(1) { --i: 0; } .panel-text > :nth-child(2) { --i: 1; } .panel-text > :nth-child(3) { --i: 2; }
+  .panel-text > :nth-child(4) { --i: 3; } .panel-text > :nth-child(5) { --i: 4; } .panel > .visual { --i: 2; }
+}
+/* blocks rise in as they scroll into view, tied to the scroll itself (no script, no observers), so new content
+   that uses these blocks gets it for free. Only the first ~220px of each block's way in animate, whatever its height. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.sec-head, .ed > .section-title, .rows > li, .plain > li, .repos > li, .split h3, .about-text, .tabs, .panel,
+        .prose > :not(.gallery, .lead-shot), .gallery > figure, .facts, .case-fig, .next, .site-foot .wrap > :not(.foot-base)) {
+      animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 220px;
+    }
+  }
 }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes settle { from { opacity: 0; transform: translateY(18px); } }
 
 /* Sections */
 .section { padding-block: clamp(64px, 9vw, 120px); }
@@ -156,13 +163,26 @@ p { margin: 0 0 1em; }
 .tab[aria-selected="true"] { background: var(--black); color: var(--white); clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%, 0 9px); }
 .tab[aria-selected="true"] .tab-when { color: var(--grey-on-black); }
 .tab:focus-visible { outline-offset: -6px; }
+/* With JavaScript the black bar is one element (site.js) that slides from tab to tab. It is white and inverts
+   what is under it, so each letter turns white the moment the bar passes over it, even mid-slide. */
+.tabs.inked { isolation: isolate; background: var(--white); }
+.inked .tab { position: relative; }
+.inked .tab[aria-selected="true"] { background: transparent; color: inherit; clip-path: none; border-left-color: transparent; }
+.inked .tab[aria-selected="true"] .tab-when { color: var(--grey); }
+.tab-ink {
+  position: absolute; inset: 0; background: var(--white); mix-blend-mode: difference; pointer-events: none;
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%, 0 9px); transform-origin: 0 0;
+}
+@media (forced-colors: active) {
+  .tab-ink { display: none; }
+  .inked .tab[aria-selected="true"] { outline: 3px solid CanvasText; outline-offset: -3px; }
+}
 
 .panel {
   display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px clamp(32px, 5vw, 72px);
   padding: clamp(32px, 5vw, 56px) 0 0; align-items: start;
 }
 .panel[hidden] { display: none; }
-@media (prefers-reduced-motion: no-preference) { .panel { animation: appear .35s ease-out; } }
 .panel:focus-visible { outline-offset: 8px; }
 .panel h3 {
   font-size: clamp(2.2rem, 4.4vw, 3.5rem); font-weight: 800; font-variation-settings: "wdth" 125;

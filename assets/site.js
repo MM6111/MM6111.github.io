@@ -13,25 +13,33 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
 (() => {
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   if (!tabs.length) return;
+  // One black bar for all tabs (site.css: .tab-ink). It moves into the chosen tab, then slides from where it was
+  // (FLIP: only transform animates, on the compositor). Read before the change, so a click mid-slide carries on from there.
+  const ink = document.createElement('span');
+  ink.className = 'tab-ink';
+  ink.setAttribute('aria-hidden', 'true');
+  tabs[0].parentElement.classList.add('inked');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   const select = (tab, focus) => {
+    const from = ink.isConnected && ink.getBoundingClientRect();
     tabs.forEach(t => {
       const on = t === tab;
       t.setAttribute('aria-selected', on);
       t.tabIndex = on ? 0 : -1;
       document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
     });
+    ink.getAnimations().forEach(a => a.cancel());
+    tab.append(ink);
+    if (from && from.width && !still.matches && ink.animate) {
+      const to = ink.getBoundingClientRect();
+      ink.animate([
+        { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+        { transform: 'none' }
+      ], { duration: 460, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    }
     if (focus) { tab.focus(); tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   };
-  // A view transition animates the switch (site.css says how); without one, or with reduced motion, it is instant.
-  const pick = (tab, focus) => {
-    if (tab.getAttribute('aria-selected') === 'true') return;
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) select(tab, focus);
-    else {
-      const root = document.documentElement;
-      root.classList.add('vt-tab');
-      document.startViewTransition(() => select(tab, focus)).finished.finally(() => root.classList.remove('vt-tab'));
-    }
-  };
+  const pick = (tab, focus) => { if (tab.getAttribute('aria-selected') !== 'true') select(tab, focus); };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => pick(t));
     t.addEventListener('keydown', e => {
