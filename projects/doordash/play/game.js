@@ -696,6 +696,7 @@ class GameView {
 	}
 
 	logAction(message) {
+		say(message);
 		this.actionLog.value += message + '\n';
 		this.actionLog.scrollTop = this.actionLog.scrollHeight;
 	}
@@ -932,6 +933,7 @@ class GameController {
 		const winner = game.getWinner();
 		const loser = (game.getPlayer().getName() === winner.getName()) ? game.getOpponent() : game.getPlayer();
 		const root = gameView.createVictoryScreen(winner, loser);
+		say(winner.getName() + ' wins!');
 		gameView.getBackButton().setOnAction(() => {
 			// In the JavaFX game this line throws: the menu layout is still inside the first
 			// scene's root, so the button does nothing. Scene reproduces that check.
@@ -984,6 +986,7 @@ class GameController {
 		if (this.game.getPlayer().getName() === currentName) result += '1 Turn: ' + currentName;
 		else result += '2 Turn: ' + currentName;
 		this.gameView.getHeaderLabel().textContent = result;
+		say(result);
 	}
 
 	deactivateDoorCell(doorPosition) { this.gameView.deactivateDoorOnTheBoard(doorPosition); }
@@ -1014,6 +1017,20 @@ class GameController {
 		alertStage.setScene(scene);
 		alertStage.show();
 	}
+}
+
+// Screen readers hear each action log line, each turn change and the winner. The region sits off screen
+// outside the windows (scenes are replaced); the visible log stays a TextArea, as in JavaFX.
+const spoken = document.createElement('div');
+spoken.className = 'sr-only';
+spoken.setAttribute('role', 'log');
+spoken.setAttribute('aria-label', 'Game events');
+document.body.append(spoken);
+function say(text) {
+	const p = document.createElement('p');
+	p.textContent = text;
+	spoken.append(p);
+	while (spoken.childElementCount > 20) spoken.firstElementChild.remove();
 }
 
 // ---------- launch ----------

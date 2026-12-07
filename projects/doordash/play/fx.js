@@ -311,6 +311,7 @@ export class Stage {
 	getScene() { return this.scene; }
 	show() {
 		if (!this.win.isConnected) {
+			this.opener = document.activeElement;  // focus goes back here on close
 			desktop().append(this.win);
 			this.#layout(true);
 			this.toFront();
@@ -322,8 +323,13 @@ export class Stage {
 	showAndWait() { this.show(); }
 	close() {
 		if (this.main) { this.onClose?.(); return; }
+		const hadFocus = this.win.contains(document.activeElement);
 		this.win.remove();
 		if (activeStage === this) activeStage = mainStage;
+		if (!hadFocus && document.activeElement !== document.body) return;
+		const o = this.opener;
+		if (o?.isConnected && !o.disabled && !o.closest('[hidden]')) o.focus({ preventScroll: true });
+		else mainStage?.scene?.focusInitial();
 	}
 	toFront() { this.win.style.zIndex = ++zTop; }
 	#layout(place) {
@@ -361,6 +367,8 @@ addEventListener('keydown', (e) => {
 	if (!s || !activeStage.win.isConnected) return;
 	for (const f of s.keyFilters) f(e);
 	if (e.defaultPrevented) return;
+	// Escape closes a popup window (How to Play, alerts); the game window itself stays.
+	if (e.key === 'Escape' && !activeStage.main) { e.preventDefault(); activeStage.close(); return; }
 	const t = document.activeElement;
 	if (e.key === 'Enter' && t?.classList.contains('fx-button') && IS_MAC) { e.preventDefault(); return; }
 	const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];

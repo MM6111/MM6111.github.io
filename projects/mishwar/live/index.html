@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DBYi/UUyqqaEo14MItOFYydP4MVXRmHZqFqrJRHCJ/o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com https://mishwar-live.vercel.app; base-uri 'none'; form-action 'none'; frame-src https://mishwar-live.vercel.app">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Jrzsnjtc21Aj4vySbwzk14YNMFCFqv6anAz3FhbOVXA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com https://mishwar-live.vercel.app; base-uri 'none'; form-action 'none'; frame-src https://mishwar-live.vercel.app">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mishwar - Live app</title>
 <meta name="description" content="Use Mishwar, the delivery platform from the German University in Cairo, live in your browser: the team's Flask app on its SQL Server database.">
@@ -35,7 +35,9 @@ document.addEventListener('load', function (e) {
 }, true);
 // If the app cannot be reached (Vercel down, or a network that blocks it), say so and show what it looks like.
 // The frame cannot tell: it fires load on the browser's own error page too, so ask the app directly.
-Promise.race([fetch(APP, { mode: 'no-cors', credentials: 'omit' }),
+// The timer also cancels the request where the browser can (AbortSignal.timeout), so it does not hang on.
+Promise.race([fetch(APP, { mode: 'no-cors', credentials: 'omit',
+    signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(40000) : undefined }),
   new Promise(function (_, fail) { setTimeout(fail, 40000); })]).catch(function () {
   var old = document.querySelector('.starting'); if (old) old.remove();
   var s = document.createElement('p');

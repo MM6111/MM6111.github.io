@@ -1,7 +1,8 @@
 name: Site check
 
 # On every change: the inlined site.css/site.js and the CSP hashes are current (tools/inline.py),
-# every same-site link works (tools/check_links.py), and Lighthouse keeps every page at 100 in
+# every same-site link works (tools/check_links.py), the tabs, game popups and live page work and
+# pass axe (tools/check_ui.py), and Lighthouse keeps every page at 100 in
 # accessibility, best practices and SEO, and performance at 95 or more (shared runners are noisy,
 # so the median of three runs). Failing reports are attached to the run.
 on:
@@ -33,6 +34,13 @@ jobs:
 
       - name: Every same-site link works
         run: python3 tools/check_links.py
+
+      - name: Tabs, game popups, live page and axe work
+        run: |
+          pip install --quiet playwright==1.63.0
+          python3 -m playwright install --with-deps chromium
+          npm i --no-save axe-core@4.10.3
+          python3 tools/check_ui.py
 
       - name: Lighthouse
         run: npx --yes @lhci/cli@0.15.1 autorun --config=tools/lighthouserc.json
