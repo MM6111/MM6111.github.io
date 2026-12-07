@@ -106,18 +106,20 @@ p { margin: 0 0 1em; }
   .panel-text > :nth-child(4) { --i: 3; } .panel-text > :nth-child(5) { --i: 4; } .panel > .visual { --i: 2; }
 }
 /* blocks rise in as they scroll into view, tied to the scroll itself (no script, no observers), so new content
-   that uses these blocks gets it for free. Only the first ~220px of each block's way in animate, whatever its height. */
+   that uses these blocks gets it for free. Only the first ~220px of each block's way in animate, whatever its height.
+   Movement only, no fade: a fading block shows its black text grey on the way in. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :is(.sec-head, .ed > .section-title, .rows > li, .plain > li, .repos > li, .split h3, .about-text, .tabs, .panel,
         .prose > :not(.gallery, .lead-shot), .gallery > figure, .facts, .case-fig, .next, .site-foot .wrap > :not(.foot-base)) {
-      animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 220px;
+      animation: lift linear both; animation-timeline: view(); animation-range: entry 0% entry 220px;
     }
   }
 }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
 @keyframes settle { from { opacity: 0; transform: translateY(18px); } }
+@keyframes lift { from { transform: translateY(18px); } }
 
 /* Sections */
 .section { padding-block: clamp(64px, 9vw, 120px); }
